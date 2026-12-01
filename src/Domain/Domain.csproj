@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TouristItineraries.Domain</AssemblyName>
+    <RootNamespace>TouristItineraries.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>
