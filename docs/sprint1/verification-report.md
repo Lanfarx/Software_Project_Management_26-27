@@ -11,7 +11,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | :--- | :--- | :---: | :--- | :---: | :--- | :--- |
 | [US01](#us01) | `US-01` | 3 | `v0.1.0-sprint1` (PR `#9`) | 5 / 5 | None | `Accepted` |
 | [US02](#us02) | `US-02` | 5 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
-| [US03](#us03) | `US-03` | 3 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
+| [US03](#us03) | `US-03` | 3 | `v0.1.0-sprint1` (TBD) | 5 / 5 | None | `Accepted` |
 | [US04](#us04) | `US-04` | 3 | `v0.1.0-sprint1` (TBD) | 0 / 6 | None recorded yet | `Pending` |
 | [US05](#us05) | `US-05` | 2 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
 
@@ -89,27 +89,27 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | Story ID | `US03` (Spreadsheet: `US-03`) |
 | GitHub Issue | `#TBD` |
 | Version / Release | `v0.1.0-sprint1` / PR `#TBD` / Commit `TBD` |
-| Environment | `.NET 10.0 SDK`, `PostgreSQL 16`, `GitHub Actions` |
-| Test date | `TBD` |
-| Unit tests | `TBD` (`tests/Tests.Unit/...`) |
-| Integration tests | `TBD` (`tests/Tests.Integration/...`) |
-| CI run and `.trx` artifact | `TBD` |
-| Postman collection | `TBD` (`docs/sprint1/postman/...`) |
+| Environment | `.NET 10.0.404 SDK`, `PostgreSQL 16` (`Docker`), local run (`GitHub Actions` CI pending push/PR) |
+| Test date | `2026-12-02` |
+| Unit tests | [`tests/Tests.Unit/Itineraries/ReorderFixedStopsTests.cs`](../../tests/Tests.Unit/Itineraries/ReorderFixedStopsTests.cs) (`US03_AC01_*`–`US03_AC05_*`: 9 methods / 14 xUnit cases passed; 46/46 total unit cases passed locally) |
+| Integration tests | [`tests/Tests.Integration/Itineraries/Us03ReorderFixedStopsTests.cs`](../../tests/Tests.Integration/Itineraries/Us03ReorderFixedStopsTests.cs) (`US03_AC01_*`–`US03_AC05_*`: 13 methods / 17 xUnit cases passed; 59/59 total integration cases passed locally against PostgreSQL 16) |
+| CI run and `.trx` artifact | Local `.trx` runs: `TestResults/marco_FRENCO2003_2026-12-02_18_26_41_net10.0.trx` (46/46 passed) and `TestResults/marco_FRENCO2003_2026-12-02_18_26_42_net10.0.trx` (59/59 passed); `GitHub Actions` CI link & `test-results-trx` artifact pending push/PR |
+| Postman collection | [`us03-order-fixed-stops.postman_collection.json`](postman/us03-order-fixed-stops.postman_collection.json) |
 
 ### Acceptance conditions
 | AC ID | Verbatim Acceptance Condition | Verification Evidence | Outcome (Pass/Fail) |
 | :--- | :--- | :--- | :--- |
-| **AC01** | The editor can set an explicit sequence for the stops in the draft itinerary. | `TBD` | `Pending` |
-| **AC02** | After reordering and saving, the system displays the stops in the chosen order. | `TBD` | `Pending` |
-| **AC03** | The sequence cannot contain accidental duplicates or references to stops that do not belong to the itinerary. | `TBD` | `Pending` |
-| **AC04** | The route segments are recalculated between each pair of consecutive stops. | `TBD` | `Pending` |
-| **AC05** | Changes to the order do not alter the stops’ descriptive or geographic data. | `TBD` | `Pending` |
+| **AC01** | The editor can set an explicit sequence for the stops in the draft itinerary. | Unit (`ReorderFixedStopsTests`: 4 methods / 8 cases `US03_AC01_*`) + Integration (`Us03ReorderFixedStopsTests`: 7 methods / 11 cases `US03_AC01_*`) | `Pass` |
+| **AC02** | After reordering and saving, the system displays the stops in the chosen order. | Unit (`ReorderFixedStopsTests`: 1 method `US03_AC02_*`) + Integration (`Us03ReorderFixedStopsTests`: 1 method `US03_AC02_*`) | `Pass` |
+| **AC03** | The sequence cannot contain accidental duplicates or references to stops that do not belong to the itinerary. | Unit (`ReorderFixedStopsTests`: 3 methods `US03_AC03_*`) + Integration (`Us03ReorderFixedStopsTests`: 3 methods `US03_AC03_*`) | `Pass` |
+| **AC04** | The route segments are recalculated between each pair of consecutive stops. | Unit (`ReorderFixedStopsTests`: 1 method `US03_AC04_*`) + Integration (`Us03ReorderFixedStopsTests`: 1 method `US03_AC04_*`) | `Pass` |
+| **AC05** | Changes to the order do not alter the stops’ descriptive or geographic data. | Unit (`ReorderFixedStopsTests`: 1 method `US03_AC05_*`) + Integration (`Us03ReorderFixedStopsTests`: 1 method `US03_AC05_*`) | `Pass` |
 
 ### Residual defects
-- None recorded yet.
+- None.
 
 ### Final decision
-- Final decision: `Pending` (allowed final values: `Accepted` or `Not accepted`)
+- Final decision: `Accepted` (all 5 ACs passed locally across 105/105 total test cases in `.trx`; GitHub Actions CI run and teammate PR review pending push/PR)
 
 ---
 

@@ -1,0 +1,604 @@
+{
+  "info": {
+    "name": "US03 - Define and Modify Order of Fixed Stops",
+    "description": "Sprint 1 US03 verification requests covering AC01-AC05 positive and negative scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "stop1Id",
+      "value": ""
+    },
+    {
+      "key": "stop2Id",
+      "value": ""
+    },
+    {
+      "key": "stop3Id",
+      "value": ""
+    },
+    {
+      "key": "otherItineraryId",
+      "value": ""
+    },
+    {
+      "key": "foreignStopId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Create Draft Itinerary (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('itineraryId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Medieval Abbeys of Marche\",\n  \"theme\": \"Historical Heritage\",\n  \"description\": \"A curated route connecting Romanesque abbeys across the Marche region.\",\n  \"geographicArea\": \"Marche\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "02 - Add Stop 1 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.position).to.eql(1);",
+              "pm.collectionVariables.set('stop1Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey of Chiaravalle\",\n  \"description\": \"Romanesque abbey entrance\",\n  \"latitude\": 43.6011,\n  \"longitude\": 13.3144\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "03 - Add Stop 2 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.position).to.eql(2);",
+              "pm.collectionVariables.set('stop2Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jesi Piazza\",\n  \"description\": \"Historic square with fountain\",\n  \"latitude\": 43.5227,\n  \"longitude\": 13.2439\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "04 - Add Stop 3 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.position).to.eql(3);",
+              "pm.collectionVariables.set('stop3Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fabriano Cathedral\",\n  \"description\": \"Cathedral entrance\",\n  \"latitude\": 43.3358,\n  \"longitude\": 12.9056\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "05 - Create Second Itinerary For Foreign Stop Test (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('otherItineraryId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Coastal Villages\",\n  \"theme\": \"Nature\",\n  \"description\": \"Separate draft itinerary.\",\n  \"geographicArea\": \"Conero\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "06 - Add Foreign Stop To Second Itinerary (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('foreignStopId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Portonovo Bay\",\n  \"description\": \"Bay viewpoint\",\n  \"latitude\": 43.5629,\n  \"longitude\": 13.5919\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{otherItineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{otherItineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "07 - Reorder Stops Explicitly (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.test('Stops are returned in chosen sequence with updated positions', function () {",
+              "  pm.expect(json.stops.map(x => x.id)).to.eql([s3, s1, s2]);",
+              "  pm.expect(json.stops.map(x => x.position)).to.eql([1, 2, 3]);",
+              "});",
+              "pm.test('Route segments are recalculated between consecutive stops', function () {",
+              "  pm.expect(json.segments).to.eql([",
+              "    { fromStopId: s3, toStopId: s1 },",
+              "    { fromStopId: s1, toStopId: s2 }",
+              "  ]);",
+              "});",
+              "pm.test('Descriptive and geographic data are preserved', function () {",
+              "  const stop1 = json.stops.find(x => x.id === s1);",
+              "  pm.expect(stop1.name).to.eql('Abbey of Chiaravalle');",
+              "  pm.expect(stop1.description).to.eql('Romanesque abbey entrance');",
+              "  pm.expect(stop1.latitude).to.eql(43.6011);",
+              "  pm.expect(stop1.longitude).to.eql(13.3144);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop3Id}}\",\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "08 - Reopen Draft Verifying Saved Order and Segments (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.test('Reopened draft reflects saved stop sequence and segments', function () {",
+              "  pm.expect(json.stops.map(x => x.id)).to.eql([s3, s1, s2]);",
+              "  pm.expect(json.stops.map(x => x.position)).to.eql([1, 2, 3]);",
+              "  pm.expect(json.segments).to.eql([",
+              "    { fromStopId: s3, toStopId: s1 },",
+              "    { fromStopId: s1, toStopId: s2 }",
+              "  ]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "09 - Modify Stop Order Again (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.test('Modified sequence and segments are updated', function () {",
+              "  pm.expect(json.stops.map(x => x.id)).to.eql([s2, s3, s1]);",
+              "  pm.expect(json.segments).to.eql([",
+              "    { fromStopId: s2, toStopId: s3 },",
+              "    { fromStopId: s3, toStopId: s1 }",
+              "  ]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop2Id}}\",\n    \"{{stop3Id}}\",\n    \"{{stop1Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "10 - Reject Duplicate Stop ID (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Returns stops.order.duplicate error', function () {",
+              "  pm.expect(json.errors.map(x => x.code)).to.include('stops.order.duplicate');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\",\n    \"{{stop3Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "11 - Reject Foreign Stop From Other Itinerary (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Returns stops.order.unknown_stop error', function () {",
+              "  pm.expect(json.errors.map(x => x.code)).to.include('stops.order.unknown_stop');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{foreignStopId}}\",\n    \"{{stop3Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "12 - Reject Omitted Stop (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Returns stops.order.missing_stops error', function () {",
+              "  pm.expect(json.errors.map(x => x.code)).to.include('stops.order.missing_stops');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "13 - Reject Missing Auth Headers (401 Unauthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('auth.unauthorized');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\",\n    \"{{stop3Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "14 - Reject Different Editor (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('itinerary.forbidden');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-2" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\",\n    \"{{stop3Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "15 - Reject Unknown Itinerary (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('itinerary.not_found');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/00000000-0000-0000-0000-000000000099/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "00000000-0000-0000-0000-000000000099", "stops", "order"]
+        }
+      }
+    }
+  ]
+}
