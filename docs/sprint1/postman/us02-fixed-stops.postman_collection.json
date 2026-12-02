@@ -1,0 +1,469 @@
+{
+  "info": {
+    "name": "US02 - Add and edit geolocated fixed stops",
+    "description": "Run the requests in order. A new draft is created in each collection run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "editorId",
+      "value": "editor-us02"
+    },
+    {
+      "key": "otherEditorId",
+      "value": "another-editor-us02"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "stopId",
+      "value": ""
+    },
+    {
+      "key": "secondStopId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create a draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Abbeys\",\n  \"theme\": \"Heritage\",\n  \"description\": \"Walking route\",\n  \"geographicArea\": \"Marche\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('itineraryId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Add the first stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Main entrance\",\n  \"latitude\": 43.123456789,\n  \"longitude\": 13.42\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('stopId', body.id);",
+              "pm.test('Returns the new stop', () => { pm.expect(body).to.include({\"name\":\"Abbey\",\"description\":\"Main entrance\",\"latitude\":43.123456789,\"longitude\":13.42,\"position\":1}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Add the second stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Square\",\n  \"description\": \"Fountain\",\n  \"latitude\": 0,\n  \"longitude\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('secondStopId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC02 Reload the draft and map data",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Lists both stops in order and derives the map segment', () => { const first = pm.collectionVariables.get('stopId'); const second = pm.collectionVariables.get('secondStopId'); pm.expect(body.stops.map(stop => stop.id)).to.eql([first, second]); pm.expect(body.stops.map(stop => stop.position)).to.eql([1, 2]); pm.expect(body.segments).to.eql([{ fromStopId: first, toStopId: second }]); });",
+              "pm.test('Returns coordinates for both map points', () => { pm.expect(body.stops[0]).to.include({\"name\":\"Abbey\",\"description\":\"Main entrance\",\"latitude\":43.123456789,\"longitude\":13.42}); pm.expect(body.stops[1]).to.include({\"name\":\"Square\",\"description\":\"Fountain\",\"latitude\":0,\"longitude\":0}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC03 Edit the first stop",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/{{stopId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Museum\",\n  \"description\": \"South door\",\n  \"latitude\": -90,\n  \"longitude\": 180\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Returns the edited stop', () => { pm.expect(body).to.include({\"name\":\"Museum\",\"description\":\"South door\",\"latitude\":-90,\"longitude\":180}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC03 Reload the saved changes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Lists both stops in order and derives the map segment', () => { const first = pm.collectionVariables.get('stopId'); const second = pm.collectionVariables.get('secondStopId'); pm.expect(body.stops.map(stop => stop.id)).to.eql([first, second]); pm.expect(body.stops.map(stop => stop.position)).to.eql([1, 2]); pm.expect(body.segments).to.eql([{ fromStopId: first, toStopId: second }]); });",
+              "pm.test('Keeps the saved name, description and coordinates', () => { pm.expect(body.stops[0]).to.include({\"name\":\"Museum\",\"description\":\"South door\",\"latitude\":-90,\"longitude\":180}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Reject out-of-range latitude on add",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Main entrance\",\n  \"latitude\": 90.000001,\n  \"longitude\": 13.42\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.test('Returns stop.latitude.out_of_range', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('stop.latitude.out_of_range'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Reject out-of-range longitude on edit",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/{{stopId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Museum\",\n  \"description\": \"South door\",\n  \"latitude\": -90,\n  \"longitude\": -180.000001\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.test('Returns stop.longitude.out_of_range', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('stop.longitude.out_of_range'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC05 Reject another editor adding a stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{otherEditorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Main entrance\",\n  \"latitude\": 43.123456789,\n  \"longitude\": 13.42\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 403', () => { pm.response.to.have.status(403); });",
+              "pm.test('Returns itinerary.forbidden', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('itinerary.forbidden'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC05 Reject another editor editing a stop",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{otherEditorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/{{stopId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Main entrance\",\n  \"latitude\": 43.123456789,\n  \"longitude\": 13.42\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 403', () => { pm.response.to.have.status(403); });",
+              "pm.test('Returns itinerary.forbidden', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('itinerary.forbidden'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 and AC05 Verify rejected writes leave draft intact",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Lists both stops in order and derives the map segment', () => { const first = pm.collectionVariables.get('stopId'); const second = pm.collectionVariables.get('secondStopId'); pm.expect(body.stops.map(stop => stop.id)).to.eql([first, second]); pm.expect(body.stops.map(stop => stop.position)).to.eql([1, 2]); pm.expect(body.segments).to.eql([{ fromStopId: first, toStopId: second }]); });",
+              "pm.test('Keeps the saved name, description and coordinates', () => { pm.expect(body.stops[0]).to.include({\"name\":\"Museum\",\"description\":\"South door\",\"latitude\":-90,\"longitude\":180}); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
