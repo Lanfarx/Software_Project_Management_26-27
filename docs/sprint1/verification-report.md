@@ -9,7 +9,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 
 | Story ID | Spreadsheet ID | Story Points | Version / Release | ACs Passed | Residual Defects | Final Decision |
 | :--- | :--- | :---: | :--- | :---: | :--- | :--- |
-| [US01](#us01) | `US-01` | 3 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
+| [US01](#us01) | `US-01` | 3 | `v0.1.0-sprint1` (PR `#9`) | 5 / 5 | None | `Accepted` |
 | [US02](#us02) | `US-02` | 5 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
 | [US03](#us03) | `US-03` | 3 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
 | [US04](#us04) | `US-04` | 3 | `v0.1.0-sprint1` (TBD) | 0 / 6 | None recorded yet | `Pending` |
@@ -23,29 +23,29 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | Field | Value |
 | :--- | :--- |
 | Story ID | `US01` (Spreadsheet: `US-01`) |
-| GitHub Issue | `#TBD` |
-| Version / Release | `v0.1.0-sprint1` / PR `#TBD` / Commit `TBD` |
-| Environment | `.NET 10.0 SDK`, `PostgreSQL 16`, `GitHub Actions` |
-| Test date | `TBD` |
-| Unit tests | `TBD` (`tests/Tests.Unit/...`) |
-| Integration tests | `TBD` (`tests/Tests.Integration/...`) |
-| CI run and `.trx` artifact | `TBD` |
-| Postman collection | `TBD` (`docs/sprint1/postman/...`) |
+| GitHub Issue | `#2` |
+| Version / Release | `v0.1.0-sprint1` / PR `#9` / Commit `b2b5989` |
+| Environment | `.NET 10.0 SDK`, `PostgreSQL 16` (`postgres:16-alpine`), `GitHub Actions` |
+| Test date | `2026-12-02` |
+| Unit tests | `tests/Tests.Unit/Itineraries/ItineraryDomainTests.cs`, `tests/Tests.Unit/Itineraries/ItineraryHandlersTests.cs` (17 US01 tests + 3 ResultTests = 20/20 passed locally & in CI) |
+| Integration tests | `tests/Tests.Integration/Itineraries/Us01CreateDraftItineraryTests.cs` (18 US01 tests + 1 HealthEndpointTest = 19/19 passed locally & in CI) |
+| CI run and `.trx` artifact | [CI Run #46855705862](https://github.com/Lanfarx/Software_Project_Management_26-27/actions/runs/46855705862) (artifact `test-results-trx`) |
+| Postman collection | [`us01-create-draft-itinerary.postman_collection.json`](postman/us01-create-draft-itinerary.postman_collection.json) |
 
 ### Acceptance conditions
 | AC ID | Verbatim Acceptance Condition | Verification Evidence | Outcome (Pass/Fail) |
 | :--- | :--- | :--- | :--- |
-| **AC01** | An authenticated editor can create an itinerary by specifying at least title, theme, description and geographic area. | `TBD` | `Pending` |
-| **AC02** | Upon creation, the itinerary takes the Draft status and does not appear in the public catalog. | `TBD` | `Pending` |
-| **AC03** | The system assigns a unique identifier to the itinerary and records the responsible editor. | `TBD` | `Pending` |
-| **AC04** | If a mandatory field is missing or invalid, the system reports the problem and does not save the itinerary. | `TBD` | `Pending` |
-| **AC05** | The editor can reopen the draft and find the previously saved data. | `TBD` | `Pending` |
+| **AC01** | An authenticated editor can create an itinerary by specifying at least title, theme, description and geographic area. | Unit (`ItineraryDomainTests`, `ItineraryHandlersTests`: 5 tests) + Integration (`Us01CreateDraftItineraryTests`: 6 tests `US01_AC01_*`) | `Pass` |
+| **AC02** | Upon creation, the itinerary takes the Draft status and does not appear in the public catalog. | Unit (`ItineraryDomainTests`, `ItineraryHandlersTests`: 2 tests) + Integration (`US01_AC02_*`: 2 tests) | `Pass` |
+| **AC03** | The system assigns a unique identifier to the itinerary and records the responsible editor. | Unit (`ItineraryDomainTests`: 1 test) + Integration (`US01_AC03_*`: 2 tests) | `Pass` |
+| **AC04** | If a mandatory field is missing or invalid, the system reports the problem and does not save the itinerary. | Unit (`ItineraryDomainTests`, `ItineraryHandlersTests`: 3 tests) + Integration (`US01_AC04_*`: 4 tests) | `Pass` |
+| **AC05** | The editor can reopen the draft and find the previously saved data. | Unit (`ItineraryDomainTests`, `ItineraryHandlersTests`: 2 tests) + Integration (`US01_AC05_*`: 4 tests) | `Pass` |
 
 ### Residual defects
-- None recorded yet.
+- None.
 
 ### Final decision
-- Final decision: `Pending` (allowed final values: `Accepted` or `Not accepted`)
+- Final decision: `Accepted` (all 5 ACs passed locally and in CI; PR `#9` approved by teammate review)
 
 ---
 

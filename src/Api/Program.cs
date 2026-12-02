@@ -1,19 +1,37 @@
 using TouristItineraries.Api.Auth;
+using TouristItineraries.Api.Endpoints;
+using TouristItineraries.Api.Http;
+using TouristItineraries.Api.OpenApi;
 using TouristItineraries.Application.Common;
+using TouristItineraries.Application.Itineraries;
 using TouristItineraries.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
+builder.Services.AddOpenApi(options =>
+    options.AddOperationTransformer<EditorHeadersOperationTransformer>());
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+builder.Services.AddScoped<CreateDraftItineraryHandler>();
+builder.Services.AddScoped<GetDraftItineraryHandler>();
+builder.Services.AddScoped<ListPublishedItinerariesHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapItineraryEndpoints();
 
 app.Run();
 

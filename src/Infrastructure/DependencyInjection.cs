@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TouristItineraries.Application.Itineraries;
 using TouristItineraries.Infrastructure.Persistence;
 
 namespace TouristItineraries.Infrastructure;
@@ -13,6 +14,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddScoped<IItineraryStore, EfItineraryStore>();
 
         return services;
     }
