@@ -53,6 +53,8 @@ public sealed record ItineraryResponse(
 
 public sealed record FixedStopRequest(string? Name, string? Description, double? Latitude, double? Longitude);
 
+public sealed record ReorderStopsRequest(IReadOnlyList<Guid>? StopIds);
+
 public sealed record FixedStopResponse(
     Guid Id, string Name, string Description, double Latitude, double Longitude, int Position)
 {
