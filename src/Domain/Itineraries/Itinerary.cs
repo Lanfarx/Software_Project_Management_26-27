@@ -12,6 +12,8 @@ public sealed class Itinerary
     public const int EstimatedDurationMaxLength = 100;
     public const int EditorIdMaxLength = 100;
 
+    private readonly List<FixedStop> _stops = [];
+
     private Itinerary() { }
 
     public Guid Id { get; private set; }
@@ -26,6 +28,7 @@ public sealed class Itinerary
     public string ResponsibleEditorId { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
+    public IReadOnlyList<FixedStop> Stops => _stops.AsReadOnly();
 
     public static Result<Itinerary> Create(
         string responsibleEditorId,
@@ -82,27 +85,79 @@ public sealed class Itinerary
         return Result.Success();
     }
 
-    private static string ValidateRequired(
+    public Result<FixedStop> AddStop(
+        string? name, string? description, double? latitude, double? longitude, DateTimeOffset utcNow)
+    {
+        if (Status != ItineraryStatus.Draft)
+        {
+            return StopsRequireDraft();
+        }
+
+        var position = _stops.Count == 0 ? 1 : _stops.Max(stop => stop.Position) + 1;
+        var result = FixedStop.Create(Id, position, name, description, latitude, longitude);
+        if (result.IsSuccess)
+        {
+            _stops.Add(result.Value);
+            UpdatedAtUtc = utcNow;
+        }
+
+        return result;
+    }
+
+    public Result<FixedStop> EditStop(
+        Guid stopId, string? name, string? description, double? latitude, double? longitude, DateTimeOffset utcNow)
+    {
+        if (Status != ItineraryStatus.Draft)
+        {
+            return StopsRequireDraft();
+        }
+
+        var stop = _stops.Find(stop => stop.Id == stopId);
+        if (stop is null)
+        {
+            return Result.Failure<FixedStop>(new DomainError(
+                "stop.not_found", $"Stop '{stopId}' was not found in this itinerary.", ErrorType.NotFound));
+        }
+
+        var result = stop.Edit(name, description, latitude, longitude);
+        if (result.IsSuccess)
+        {
+            UpdatedAtUtc = utcNow;
+        }
+
+        return result;
+    }
+
+    private static Result<FixedStop> StopsRequireDraft() => Result.Failure<FixedStop>(new DomainError(
+        "itinerary.not_draft", "Stops can only be changed on a draft itinerary.", ErrorType.Conflict));
+
+    internal static string ValidateRequired(
         string? value,
         string fieldKey,
         string label,
         int maxLength,
-        List<DomainError> errors)
+        List<DomainError> errors,
+        string resource = "itinerary")
     {
         if (string.IsNullOrWhiteSpace(value))
         {
             errors.Add(new DomainError(
-                $"itinerary.{fieldKey}.required",
+                $"{resource}.{fieldKey}.required",
                 $"{label} is required.",
                 ErrorType.Validation));
             return string.Empty;
         }
 
         var trimmed = value.Trim();
-        if (trimmed.Length > maxLength)
+        if (trimmed.Contains('\0'))
         {
             errors.Add(new DomainError(
-                $"itinerary.{fieldKey}.too_long",
+                $"{resource}.{fieldKey}.invalid", $"{label} cannot contain a null character.", ErrorType.Validation));
+        }
+        else if (trimmed.Length > maxLength)
+        {
+            errors.Add(new DomainError(
+                $"{resource}.{fieldKey}.too_long",
                 $"{label} must not exceed {maxLength} characters.",
                 ErrorType.Validation));
         }
