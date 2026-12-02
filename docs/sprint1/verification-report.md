@@ -52,32 +52,64 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 ## US02
 
 ### Verification metadata
+
 | Field | Value |
 | :--- | :--- |
 | Story ID | `US02` (Spreadsheet: `US-02`) |
-| GitHub Issue | `#TBD` |
-| Version / Release | `v0.1.0-sprint1` / PR `#TBD` / Commit `TBD` |
-| Environment | `.NET 10.0 SDK`, `PostgreSQL 16`, `GitHub Actions` |
-| Test date | `TBD` |
-| Unit tests | `TBD` (`tests/Tests.Unit/...`) |
-| Integration tests | `TBD` (`tests/Tests.Integration/...`) |
-| CI run and `.trx` artifact | `TBD` |
-| Postman collection | `TBD` (`docs/sprint1/postman/...`) |
+| GitHub Issue | [#3](https://github.com/Lanfarx/Software_Project_Management_26-27/issues/3) |
+| Version / Release | Target `v0.1.0-sprint1`, local branch `feat/us02-add-edit-geolocated-stops` |
+| Environment | Windows, .NET SDK 10.0.404, PostgreSQL 16.16 via Docker Compose |
+| Test date | 2026-12-02 |
+| Unit tests | [FixedStopTests.cs](../../tests/Tests.Unit/Itineraries/FixedStopTests.cs) |
+| Integration tests | [Us02FixedStopTests.cs](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs) |
+| Local TRX | `TestResults/tomma_TOMMASO_2026-12-02_14_46_48_net10.0.trx` (32 unit tests), `TestResults/tomma_TOMMASO_2026-12-02_14_46_51_net10.0.trx` (42 integration tests) |
+| CI run and `.trx` artifact | Pending |
+| Postman collection | [US02 fixed stops](postman/us02-fixed-stops.postman_collection.json). Newman 6.2.3 ran 11 requests and passed all 23 assertions. Local JUnit evidence in `TestResults/us02-postman.xml`. |
+
+### API contract
+
+| Request | Successful response |
+| :--- | :--- |
+| `POST /api/editor/itineraries/{itineraryId}/stops` | `201 Created` with the stop and its `Location` |
+| `PUT /api/editor/itineraries/{itineraryId}/stops/{stopId}` | `200 OK` with the saved stop at its original position |
+| `GET /api/editor/itineraries/{itineraryId}/stops/{stopId}` | `200 OK` with the requested stop |
+| `GET /api/editor/itineraries/{itineraryId}` | `200 OK` with the itinerary, ordered `stops` and `segments` between consecutive stop IDs |
+
+Both writes require `name`, `description`, `latitude` and `longitude`. The API trims both text fields and limits them to 200 and 2,000 characters, respectively. Coordinates use double precision with inclusive bounds. Positions start at 1, and each new stop is appended. The server assigns the stop ID and position. Both writes use the US01 header identity and require the editor responsible for the draft. Invalid input returns `400`, missing or invalid caller headers return `401`, insufficient permission returns `403`, and missing resources return `404`. A write to a non-draft or an itinerary that changed concurrently returns `409`.
 
 ### Acceptance conditions
-| AC ID | Verbatim Acceptance Condition | Verification Evidence | Outcome (Pass/Fail) |
+
+| AC ID | Verbatim Acceptance Condition | Local verification evidence | Local outcome |
 | :--- | :--- | :--- | :--- |
-| **AC01** | For a draft itinerary, the editor can add a stop by specifying at least name, description and geographic coordinates. | `TBD` | `Pending` |
-| **AC02** | The added stop appears in the itinerary’s list of stops and on the map representation. | `TBD` | `Pending` |
-| **AC03** | The editor can edit a stop’s data and see the changes after saving. | `TBD` | `Pending` |
-| **AC04** | The system rejects coordinates outside the valid ranges (latitude from -90 to 90; longitude from -180 to 180). | `TBD` | `Pending` |
-| **AC05** | An unauthorized editor cannot modify the itinerary’s stops. | `TBD` | `Pending` |
+| **AC01** | For a draft itinerary, the editor can add a stop by specifying at least name, description and geographic coordinates. | [US02_AC01_AddStop_ValidFields_AppendsWithoutChangingExistingPositions](../../tests/Tests.Unit/Itineraries/FixedStopTests.cs#L14), [US02_AC01_PostValidStop_CreatesReadableResource](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L24). | `Pass` |
+| **AC02** | The added stop appears in the itinerary’s list of stops and on the map representation. | [US02_AC02_ReopenDraft_ReturnsOrderedStopsAndAdjacentMapSegments](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L89). | `Pass` |
+| **AC03** | The editor can edit a stop’s data and see the changes after saving. | [US02_AC03_EditStop_ValidFields_PreservesIdentityAndUpdatesData](../../tests/Tests.Unit/Itineraries/FixedStopTests.cs#L30), [US02_AC03_PutExistingStop_PersistsFullEditAndKeepsPosition](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L108). | `Pass` |
+| **AC04** | The system rejects coordinates outside the valid ranges (latitude from -90 to 90; longitude from -180 to 180). | [US02_AC04_InvalidCoordinates_AddAndEditFailWithoutMutation](../../tests/Tests.Unit/Itineraries/FixedStopTests.cs#L64), [US02_AC04_CoordinatesAtBoundsOrZero_AreSavedOnBothWrites](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L153), [US02_AC04_CoordinatesOutsideBounds_BothWritesReturn400](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L175). | `Pass` |
+| **AC05** | An unauthorized editor cannot modify the itinerary’s stops. | [US02_AC05_UnauthorizedCaller_CannotCreateOrEdit](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L199), [US02_AC05_ResponsibleEditorCannotChangePublishedStops_Returns409](../../tests/Tests.Integration/Itineraries/Us02FixedStopTests.cs#L221). | `Pass` |
+
+### Local verification commands
+
+Restore, build and test ran with SDK 10.0.404.
+
+```powershell
+docker compose up -d --wait postgres
+dotnet restore TouristItineraries.sln
+dotnet build TouristItineraries.sln --no-restore --configuration Release
+dotnet test TouristItineraries.sln --no-build --configuration Release --logger trx --results-directory TestResults
+npx --yes --package newman@6.2.3 newman run docs/sprint1/postman/us02-fixed-stops.postman_collection.json --env-var baseUrl=http://127.0.0.1:5182 --reporters cli,junit --reporter-junit-export TestResults/us02-postman.xml
+```
+
+The Release build completed with zero warnings and zero errors. All 74 tests passed against an isolated PostgreSQL test database.
+
+EF Core reported no pending model changes. The generated SQL created the stop table and its constraints. On a separate database, the US02 migration preserved a draft seeded under the US01 schema. The API reopened the draft, added a stop and returned it on a fresh read.
 
 ### Residual defects
-- None recorded yet.
+
+- No blocking defects found during local verification.
 
 ### Final decision
-- Final decision: `Pending` (allowed final values: `Accepted` or `Not accepted`)
+
+`Not accepted`. GitHub Actions and its TRX artifact, teammate review, merge, integrated verification, issue evidence and actual hours are pending.
 
 ---
 
