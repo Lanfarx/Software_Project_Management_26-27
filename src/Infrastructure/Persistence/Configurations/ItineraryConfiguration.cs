@@ -70,5 +70,11 @@ public sealed class ItineraryConfiguration : IEntityTypeConfiguration<Itinerary>
 
         builder.HasIndex(x => x.Status);
         builder.HasIndex(x => x.ResponsibleEditorId);
+
+        builder.Property<uint>("xmin").IsRowVersion();
+        builder.HasMany(x => x.Stops)
+            .WithOne()
+            .HasForeignKey(x => x.ItineraryId);
+        builder.Navigation(x => x.Stops).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

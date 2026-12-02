@@ -156,6 +156,12 @@ public sealed class ItineraryHandlersTests
 
     private sealed class FakeItineraryStore : IItineraryStore
     {
+        public Task<Itinerary?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result> SaveStopChangesAsync(
+            Itinerary itinerary, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public List<Itinerary> Items { get; } = [];
 
         public Task AddAsync(Itinerary itinerary, CancellationToken cancellationToken)

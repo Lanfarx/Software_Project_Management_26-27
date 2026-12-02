@@ -17,6 +17,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 builder.Services.AddScoped<CreateDraftItineraryHandler>();
 builder.Services.AddScoped<GetDraftItineraryHandler>();
+builder.Services.AddScoped<SaveFixedStopHandler>();
 builder.Services.AddScoped<ListPublishedItinerariesHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 

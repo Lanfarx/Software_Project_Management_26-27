@@ -25,7 +25,7 @@ public sealed class PostgresApiFixture : WebApplicationFactory<Program>, IAsyncL
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE TABLE itineraries;");
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE TABLE fixed_stops, itineraries;");
     }
 
     public async Task<int> CountItinerariesAsync()

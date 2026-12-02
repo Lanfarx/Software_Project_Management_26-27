@@ -24,20 +24,43 @@ public sealed record ItineraryResponse(
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc)
 {
-    public static ItineraryResponse FromDomain(Itinerary itinerary) => new(
-        itinerary.Id,
-        itinerary.Title,
-        itinerary.Theme,
-        itinerary.Description,
-        itinerary.GeographicArea,
-        itinerary.TravelMode,
-        itinerary.EstimatedDuration,
-        itinerary.Status.ToString(),
-        itinerary.ParticipationStatus.ToString(),
-        itinerary.ResponsibleEditorId,
-        itinerary.CreatedAtUtc,
-        itinerary.UpdatedAtUtc);
+    public IReadOnlyList<FixedStopResponse> Stops { get; init; } = [];
+    public IReadOnlyList<RouteSegmentResponse> Segments { get; init; } = [];
+
+    public static ItineraryResponse FromDomain(Itinerary itinerary)
+    {
+        var stops = itinerary.Stops.OrderBy(stop => stop.Position).Select(FixedStopResponse.FromDomain).ToArray();
+        var segments = stops.Zip(stops.Skip(1), (from, to) => new RouteSegmentResponse(from.Id, to.Id)).ToArray();
+        return new(
+            itinerary.Id,
+            itinerary.Title,
+            itinerary.Theme,
+            itinerary.Description,
+            itinerary.GeographicArea,
+            itinerary.TravelMode,
+            itinerary.EstimatedDuration,
+            itinerary.Status.ToString(),
+            itinerary.ParticipationStatus.ToString(),
+            itinerary.ResponsibleEditorId,
+            itinerary.CreatedAtUtc,
+            itinerary.UpdatedAtUtc)
+        {
+            Stops = stops,
+            Segments = segments
+        };
+    }
 }
+
+public sealed record FixedStopRequest(string? Name, string? Description, double? Latitude, double? Longitude);
+
+public sealed record FixedStopResponse(
+    Guid Id, string Name, string Description, double Latitude, double Longitude, int Position)
+{
+    public static FixedStopResponse FromDomain(FixedStop stop) => new(
+        stop.Id, stop.Name, stop.Description, stop.Coordinates.Latitude, stop.Coordinates.Longitude, stop.Position);
+}
+
+public sealed record RouteSegmentResponse(Guid FromStopId, Guid ToStopId);
 
 public sealed record PublishedItinerarySummary(
     Guid Id,
