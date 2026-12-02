@@ -19,6 +19,7 @@ TestResults/
 *.sln.docstates
 
 # Local environment overrides
+launchSettings.json
 appsettings.Local.json
 appsettings.*.Local.json
 .env
