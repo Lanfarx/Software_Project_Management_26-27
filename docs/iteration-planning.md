@@ -123,9 +123,12 @@ Do not write code.
 
 | Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
 | :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
-| `T1`    |                     |       |            |                                                      |                   |
-| `T2`    |                     |       |            |                                                      |                   |
-| `T3`    |                     |       |            |                                                      |                   |
+| `T1`    | Check requirements and edge cases for stop ordering (duplicates, stops from other itineraries, segment recalculation) | Frenco2003 | <1 | | |
+| `T2`    | Add or update the order/position field on the stop entity and check if a DB migration is needed | Frenco2003 | <1 | | |
+| `T3`    | Reuse the `X-Editor-Id` and `X-User-Role` checks so only the responsible editor can reorder stops on a draft | Frenco2003 | <1 | | |
+| `T4`    | Build the endpoint to update the stop order, recalculate consecutive segments, and keep stop details unchanged | Frenco2003 | 1.5 | | |
+| `T5`    | Write unit and integration tests for valid reordering, segment updates, and error cases | Frenco2003 | 1 | | |
+| `T6`    | Update Postman collection, fill in the sprint verification report, and review the code | Frenco2003 | 1 | | |
 
 ### US04: Publish itinerary keeping stop order (3 SP)
 
