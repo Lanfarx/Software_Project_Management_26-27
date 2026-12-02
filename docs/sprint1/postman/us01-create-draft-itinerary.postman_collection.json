@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "US01 - Create Draft Thematic Itinerary",
+    "description": "Sprint 1 US01 verification requests covering AC01-AC05 positive and negative scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Create Draft Itinerary (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Location header is returned', function () {",
+              "  pm.response.to.have.header('Location');",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Response assigns ID, Draft status, Closed participation, and editor', function () {",
+              "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+              "  pm.expect(json.status).to.eql('Draft');",
+              "  pm.expect(json.participationStatus).to.eql('Closed');",
+              "  pm.expect(json.responsibleEditorId).to.eql('editor-1');",
+              "  pm.expect(json.title).to.eql('Medieval Abbeys of Marche');",
+              "});",
+              "pm.collectionVariables.set('itineraryId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Medieval Abbeys of Marche\",\n  \"theme\": \"Historical Heritage\",\n  \"description\": \"A curated route connecting Romanesque abbeys across the Marche region.\",\n  \"geographicArea\": \"Marche\",\n  \"travelMode\": \"Car\",\n  \"estimatedDuration\": \"1 day\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "02 - Reopen Draft Itinerary as Creator (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Reopened draft matches saved itinerary', function () {",
+              "  pm.expect(json.id).to.eql(pm.collectionVariables.get('itineraryId'));",
+              "  pm.expect(json.status).to.eql('Draft');",
+              "  pm.expect(json.responsibleEditorId).to.eql('editor-1');",
+              "  pm.expect(json.title).to.eql('Medieval Abbeys of Marche');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "03 - Public Catalog Excludes Draft (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK without auth', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Created draft does not appear in public catalog', function () {",
+              "  const createdId = pm.collectionVariables.get('itineraryId');",
+              "  const ids = (json.items || []).map(x => x.id);",
+              "  pm.expect(ids).to.not.include(createdId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "04 - Create Missing Auth Headers (401 Unauthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Returns RFC 7807 ProblemDetails', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(401);",
+              "  pm.expect(json.errors).to.be.an('array').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Unauthorized Route\",\n  \"theme\": \"Art\",\n  \"description\": \"Should not be created.\",\n  \"geographicArea\": \"Umbria\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "05 - Create Non-Editor Role (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.test('Returns ProblemDetails errors', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(403);",
+              "  pm.expect(json.errors[0].code).to.eql('auth.forbidden');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "operator-1" },
+          { "key": "X-User-Role", "value": "Operator" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Operator Route\",\n  \"theme\": \"Food\",\n  \"description\": \"Should be rejected.\",\n  \"geographicArea\": \"Tuscany\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "06 - Reopen Draft by Different Editor (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.test('Returns itinerary.forbidden error', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(403);",
+              "  pm.expect(json.errors[0].code).to.eql('itinerary.forbidden');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-2" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "07 - Create Missing Mandatory Fields (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Returns all missing field errors', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(400);",
+              "  pm.expect(json.errors.length).to.eql(4);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"theme\": \"   \",\n  \"description\": null,\n  \"geographicArea\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "08 - Reopen Unknown Draft ID (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Returns itinerary.not_found error', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(404);",
+              "  pm.expect(json.errors[0].code).to.eql('itinerary.not_found');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/00000000-0000-0000-0000-000000000099",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "00000000-0000-0000-0000-000000000099"]
+        }
+      }
+    }
+  ]
+}
