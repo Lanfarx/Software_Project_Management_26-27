@@ -31,7 +31,7 @@ public sealed class SaveFixedStopHandler(
             return Result.Failure<FixedStopResponse>(stop.Errors);
         }
 
-        var saved = await store.SaveStopChangesAsync(itinerary, cancellationToken);
+        var saved = await store.SaveChangesAsync(itinerary, cancellationToken);
         return saved.IsSuccess
             ? Result.Success(FixedStopResponse.FromDomain(stop.Value))
             : Result.Failure<FixedStopResponse>(saved.Errors);

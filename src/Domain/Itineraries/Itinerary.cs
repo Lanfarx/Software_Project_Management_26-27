@@ -11,6 +11,7 @@ public sealed class Itinerary
     public const int TravelModeMaxLength = 100;
     public const int EstimatedDurationMaxLength = 100;
     public const int EditorIdMaxLength = 100;
+    public const int MinimumStopsForPublication = 2;
 
     private readonly List<FixedStop> _stops = [];
 
@@ -28,6 +29,7 @@ public sealed class Itinerary
     public string ResponsibleEditorId { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
+    public DateTimeOffset? PublishedAtUtc { get; private set; }
     public IReadOnlyList<FixedStop> Stops => _stops.AsReadOnly();
 
     public static Result<Itinerary> Create(
@@ -217,6 +219,65 @@ public sealed class Itinerary
         }
 
         _stops.Sort((left, right) => left.Position.CompareTo(right.Position));
+        UpdatedAtUtc = utcNow;
+        return Result.Success();
+    }
+
+    public Result Publish(DateTimeOffset utcNow)
+    {
+        if (Status != ItineraryStatus.Draft)
+        {
+            return Result.Failure(Status == ItineraryStatus.Published
+                ? new DomainError("itinerary.already_published", "This itinerary is already published.", ErrorType.Conflict)
+                : new DomainError("itinerary.not_draft", "Only draft itineraries can be published.", ErrorType.Conflict));
+        }
+
+        var errors = new List<DomainError>();
+        ValidateRequired(Title, "title", "Title", TitleMaxLength, errors);
+        ValidateRequired(Theme, "theme", "Theme", ThemeMaxLength, errors);
+        ValidateRequired(Description, "description", "Description", DescriptionMaxLength, errors);
+
+        var validStopCount = 0;
+        var seenPositions = new HashSet<int>();
+        var hasDuplicatePositions = false;
+        foreach (var stop in _stops)
+        {
+            var errorCountBefore = errors.Count;
+            stop.ValidateForPublish(errors);
+            if (stop.Position > 0 && !seenPositions.Add(stop.Position))
+            {
+                hasDuplicatePositions = true;
+            }
+
+            if (errors.Count == errorCountBefore)
+            {
+                validStopCount++;
+            }
+        }
+
+        if (hasDuplicatePositions)
+        {
+            errors.Add(new DomainError(
+                "stops.position.duplicate",
+                "Fixed stops must have unique positive positions.",
+                ErrorType.Validation));
+        }
+
+        if (validStopCount < MinimumStopsForPublication)
+        {
+            errors.Add(new DomainError(
+                "itinerary.publish.insufficient_stops",
+                "An itinerary must have at least two valid fixed stops to be published.",
+                ErrorType.Validation));
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure(errors);
+        }
+
+        Status = ItineraryStatus.Published;
+        PublishedAtUtc = utcNow;
         UpdatedAtUtc = utcNow;
         return Result.Success();
     }

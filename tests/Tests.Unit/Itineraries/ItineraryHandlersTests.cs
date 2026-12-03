@@ -139,42 +139,4 @@ public sealed class ItineraryHandlersTests
 
     private static CreateItineraryRequest ValidRequest() =>
         new("Renaissance Walk", "Art", "Explore Renaissance landmarks.", "Florence", "Walking", "4 hours");
-
-    private sealed class FakeCurrentUser(string? editorId, string? role) : ICurrentUser
-    {
-        public string? EditorId => editorId;
-        public string? Role => role;
-        public bool IsAuthenticatedEditor =>
-            !string.IsNullOrWhiteSpace(EditorId) &&
-            string.Equals(Role?.Trim(), "Editor", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => utcNow;
-    }
-
-    private sealed class FakeItineraryStore : IItineraryStore
-    {
-        public Task<Itinerary?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<Result> SaveStopChangesAsync(
-            Itinerary itinerary, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public List<Itinerary> Items { get; } = [];
-
-        public Task AddAsync(Itinerary itinerary, CancellationToken cancellationToken)
-        {
-            Items.Add(itinerary);
-            return Task.CompletedTask;
-        }
-
-        public Task<Itinerary?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(Items.SingleOrDefault(x => x.Id == id));
-
-        public Task<IReadOnlyList<Itinerary>> ListPublishedAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<Itinerary>>(
-                Items.Where(x => x.Status == ItineraryStatus.Published).ToArray());
-    }
 }

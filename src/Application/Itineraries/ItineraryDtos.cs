@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using TouristItineraries.Domain.Itineraries;
 
 namespace TouristItineraries.Application.Itineraries;
@@ -22,15 +23,15 @@ public sealed record ItineraryResponse(
     string ParticipationStatus,
     string ResponsibleEditorId,
     DateTimeOffset CreatedAtUtc,
-    DateTimeOffset UpdatedAtUtc)
+    DateTimeOffset UpdatedAtUtc,
+    DateTimeOffset? PublishedAtUtc = null)
 {
     public IReadOnlyList<FixedStopResponse> Stops { get; init; } = [];
     public IReadOnlyList<RouteSegmentResponse> Segments { get; init; } = [];
 
     public static ItineraryResponse FromDomain(Itinerary itinerary)
     {
-        var stops = itinerary.Stops.OrderBy(stop => stop.Position).Select(FixedStopResponse.FromDomain).ToArray();
-        var segments = stops.Zip(stops.Skip(1), (from, to) => new RouteSegmentResponse(from.Id, to.Id)).ToArray();
+        var (stops, segments) = ItineraryRouteMapper.Map(itinerary);
         return new(
             itinerary.Id,
             itinerary.Title,
@@ -43,7 +44,8 @@ public sealed record ItineraryResponse(
             itinerary.ParticipationStatus.ToString(),
             itinerary.ResponsibleEditorId,
             itinerary.CreatedAtUtc,
-            itinerary.UpdatedAtUtc)
+            itinerary.UpdatedAtUtc,
+            itinerary.PublishedAtUtc)
         {
             Stops = stops,
             Segments = segments
@@ -71,23 +73,61 @@ public sealed record PublishedItinerarySummary(
     string ShortDescription,
     string GeographicArea)
 {
-    private const int ShortDescriptionMaxLength = 200;
+    public const int ShortDescriptionMaxLength = 200;
 
-    public static PublishedItinerarySummary FromDomain(Itinerary itinerary)
+    public static Expression<Func<Itinerary, PublishedItinerarySummary>> Projection { get; } =
+        itinerary => new PublishedItinerarySummary(
+            itinerary.Id,
+            itinerary.Title,
+            itinerary.Theme,
+            itinerary.Description.Length <= ShortDescriptionMaxLength
+                ? itinerary.Description
+                : itinerary.Description.Substring(0, ShortDescriptionMaxLength - 3) + "...",
+            itinerary.GeographicArea);
+}
+
+public sealed record PublishedItineraryDetailResponse(
+    Guid Id,
+    string Title,
+    string Theme,
+    string Description,
+    string GeographicArea,
+    string? TravelMode,
+    string? EstimatedDuration,
+    DateTimeOffset? PublishedAtUtc)
+{
+    public IReadOnlyList<FixedStopResponse> Stops { get; init; } = [];
+    public IReadOnlyList<RouteSegmentResponse> Segments { get; init; } = [];
+
+    public static PublishedItineraryDetailResponse FromDomain(Itinerary itinerary)
     {
-        var shortDescription = itinerary.Description.Length <= ShortDescriptionMaxLength
-            ? itinerary.Description
-            : string.Concat(itinerary.Description.AsSpan(0, ShortDescriptionMaxLength - 3), "...");
-
+        var (stops, segments) = ItineraryRouteMapper.Map(itinerary);
         return new(
             itinerary.Id,
             itinerary.Title,
             itinerary.Theme,
-            shortDescription,
-            itinerary.GeographicArea);
+            itinerary.Description,
+            itinerary.GeographicArea,
+            itinerary.TravelMode,
+            itinerary.EstimatedDuration,
+            itinerary.PublishedAtUtc)
+        {
+            Stops = stops,
+            Segments = segments
+        };
     }
 }
 
 public sealed record PublicCatalogResponse(
     IReadOnlyList<PublishedItinerarySummary> Items,
     string? Message);
+
+internal static class ItineraryRouteMapper
+{
+    internal static (FixedStopResponse[] Stops, RouteSegmentResponse[] Segments) Map(Itinerary itinerary)
+    {
+        var stops = itinerary.Stops.OrderBy(stop => stop.Position).Select(FixedStopResponse.FromDomain).ToArray();
+        var segments = stops.Zip(stops.Skip(1), (from, to) => new RouteSegmentResponse(from.Id, to.Id)).ToArray();
+        return (stops, segments);
+    }
+}

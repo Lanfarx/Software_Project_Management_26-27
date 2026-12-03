@@ -26,7 +26,7 @@ public sealed class EfItineraryStore(AppDbContext dbContext) : IItineraryStore
             .Include(x => x.Stops.OrderBy(stop => stop.Position))
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task<Result> SaveStopChangesAsync(Itinerary itinerary, CancellationToken cancellationToken)
+    public async Task<Result> SaveChangesAsync(Itinerary itinerary, CancellationToken cancellationToken)
     {
         dbContext.ChangeTracker.DetectChanges();
 
@@ -83,15 +83,24 @@ public sealed class EfItineraryStore(AppDbContext dbContext) : IItineraryStore
         {
             return Result.Failure(new DomainError(
                 "itinerary.concurrent_change",
-                "The itinerary changed while saving the stop. Reload the itinerary and retry.",
+                "The itinerary changed concurrently. Reload the itinerary and retry.",
                 ErrorType.Conflict));
         }
     }
 
-    public async Task<IReadOnlyList<Itinerary>> ListPublishedAsync(CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<PublishedItinerarySummary>> ListPublishedAsync(CancellationToken cancellationToken) =>
         await dbContext.Itineraries
             .AsNoTracking()
             .Where(x => x.Status == ItineraryStatus.Published)
-            .OrderByDescending(x => x.CreatedAtUtc)
+            .OrderByDescending(x => x.PublishedAtUtc)
+            .ThenByDescending(x => x.CreatedAtUtc)
+            .Select(PublishedItinerarySummary.Projection)
             .ToListAsync(cancellationToken);
+
+    public Task<Itinerary?> FindPublishedByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        dbContext.Itineraries
+            .AsNoTracking()
+            .Where(x => x.Id == id && x.Status == ItineraryStatus.Published)
+            .Include(x => x.Stops.OrderBy(stop => stop.Position))
+            .SingleOrDefaultAsync(cancellationToken);
 }

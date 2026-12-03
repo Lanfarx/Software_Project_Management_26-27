@@ -160,8 +160,8 @@ public sealed class Us03ReorderFixedStopsTests(PostgresApiFixture fixture) : IAs
 
         first.ReorderStops([secondStop.Id, firstStop.Id], draft.UpdatedAtUtc.AddSeconds(1)).IsSuccess.Should().BeTrue();
         stale.ReorderStops([secondStop.Id, firstStop.Id], draft.UpdatedAtUtc.AddSeconds(1)).IsSuccess.Should().BeTrue();
-        (await firstStore.SaveStopChangesAsync(first, default)).IsSuccess.Should().BeTrue();
-        var collision = await staleStore.SaveStopChangesAsync(stale, default);
+        (await firstStore.SaveChangesAsync(first, default)).IsSuccess.Should().BeTrue();
+        var collision = await staleStore.SaveChangesAsync(stale, default);
 
         collision.Errors.Should().ContainSingle(error =>
             error.Type == ErrorType.Conflict && error.Code == "itinerary.concurrent_change");

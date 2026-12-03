@@ -19,7 +19,9 @@ builder.Services.AddScoped<CreateDraftItineraryHandler>();
 builder.Services.AddScoped<GetDraftItineraryHandler>();
 builder.Services.AddScoped<SaveFixedStopHandler>();
 builder.Services.AddScoped<ReorderFixedStopsHandler>();
+builder.Services.AddScoped<PublishItineraryHandler>();
 builder.Services.AddScoped<ListPublishedItinerariesHandler>();
+builder.Services.AddScoped<GetPublishedItineraryHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
