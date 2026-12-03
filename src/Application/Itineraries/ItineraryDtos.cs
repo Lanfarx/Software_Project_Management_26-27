@@ -31,7 +31,7 @@ public sealed record ItineraryResponse(
 
     public static ItineraryResponse FromDomain(Itinerary itinerary)
     {
-        var (stops, segments) = ItineraryRouteMapper.Map(itinerary);
+        var (stops, segments, _) = ItineraryRouteMapper.Map(itinerary);
         return new(
             itinerary.Id,
             itinerary.Title,
@@ -66,6 +66,15 @@ public sealed record FixedStopResponse(
 
 public sealed record RouteSegmentResponse(Guid FromStopId, Guid ToStopId);
 
+public sealed record MapSegmentResponse(
+    int Order,
+    Guid FromStopId,
+    Guid ToStopId,
+    double FromLatitude,
+    double FromLongitude,
+    double ToLatitude,
+    double ToLongitude);
+
 public sealed record PublishedItinerarySummary(
     Guid Id,
     string Title,
@@ -98,10 +107,11 @@ public sealed record PublishedItineraryDetailResponse(
 {
     public IReadOnlyList<FixedStopResponse> Stops { get; init; } = [];
     public IReadOnlyList<RouteSegmentResponse> Segments { get; init; } = [];
+    public IReadOnlyList<MapSegmentResponse> MapSegments { get; init; } = [];
 
     public static PublishedItineraryDetailResponse FromDomain(Itinerary itinerary)
     {
-        var (stops, segments) = ItineraryRouteMapper.Map(itinerary);
+        var (stops, segments, mapSegments) = ItineraryRouteMapper.Map(itinerary);
         return new(
             itinerary.Id,
             itinerary.Title,
@@ -113,7 +123,8 @@ public sealed record PublishedItineraryDetailResponse(
             itinerary.PublishedAtUtc)
         {
             Stops = stops,
-            Segments = segments
+            Segments = segments,
+            MapSegments = mapSegments
         };
     }
 }
@@ -124,10 +135,24 @@ public sealed record PublicCatalogResponse(
 
 internal static class ItineraryRouteMapper
 {
-    internal static (FixedStopResponse[] Stops, RouteSegmentResponse[] Segments) Map(Itinerary itinerary)
+    internal static (
+        FixedStopResponse[] Stops,
+        RouteSegmentResponse[] Segments,
+        MapSegmentResponse[] MapSegments) Map(Itinerary itinerary)
     {
         var stops = itinerary.Stops.OrderBy(stop => stop.Position).Select(FixedStopResponse.FromDomain).ToArray();
         var segments = stops.Zip(stops.Skip(1), (from, to) => new RouteSegmentResponse(from.Id, to.Id)).ToArray();
-        return (stops, segments);
+        var mapSegments = stops
+            .Zip(stops.Skip(1))
+            .Select((pair, index) => new MapSegmentResponse(
+                index + 1,
+                pair.First.Id,
+                pair.Second.Id,
+                pair.First.Latitude,
+                pair.First.Longitude,
+                pair.Second.Latitude,
+                pair.Second.Longitude))
+            .ToArray();
+        return (stops, segments, mapSegments);
     }
 }
