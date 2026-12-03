@@ -34,5 +34,5 @@ dotnet test TouristItineraries.sln --no-build --logger trx
 | US01  | Create new thematic itinerary in draft status | `Accepted` |   5 / 5   | [`us01`](docs/sprint1/postman/us01-create-draft-itinerary.postman_collection.json) | [`US01`](docs/sprint1/verification-report.md#us01) |
 | US02 | Add and edit geolocated fixed stops			| `Accepted` |   5 / 5	 | [`us02`](docs/sprint1/postman/us02-fixed-stops.postman_collection.json) | [`US02`](docs/sprint1/verification-report.md#us02) |
 | US03 | Define and modify order of fixed stops			| `Accepted` |  5 / 5	 | [`us03`](docs/sprint1/postman/us03-order-fixed-stops.postman_collection.json) | [`US03`](docs/sprint1/verification-report.md#us03) |
-| US04  | Publish itinerary keeping fixed stop order    | `In review` |   6 / 6   | [`us04`](docs/sprint1/postman/us04-publish-itinerary.postman_collection.json) | [`US04`](docs/sprint1/verification-report.md#us04) |
+| US04  | Publish itinerary keeping fixed stop order    | `Accepted` |   6 / 6   | [`us04`](docs/sprint1/postman/us04-publish-itinerary.postman_collection.json) | [`US04`](docs/sprint1/verification-report.md#us04) |
 | US05  | Browse published thematic itineraries         | `Pending`  |   0 / 5   | `TBD`   | [`US05`](docs/sprint1/verification-report.md#us05) |

@@ -12,7 +12,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | [US01](#us01) | `US-01` | 3 | `v0.1.0-sprint1` (PR `#9`) | 5 / 5 | None | `Accepted` |
 | [US02](#us02) | `US-02` | 5 | `v0.1.0-sprint1` (PR `#15`) | 5 / 5 | None | `Accepted` |
 | [US03](#us03) | `US-03` | 3 | `v0.1.0-sprint1` (PR `#18`) | 5 / 5 | None | `Accepted` |
-| [US04](#us04) | `US-04` | 3 | `v0.1.0-sprint1` (branch `feat/us04-publish-itinerary`) | 6 / 6 | None | `Not accepted` (pending CI & PR review) |
+| [US04](#us04) | `US-04` | 3 | `v0.1.0-sprint1` (PR `#22`) | 6 / 6 | None | `Accepted` |
 | [US05](#us05) | `US-05` | 2 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
 
 ---
@@ -120,12 +120,12 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | :--- | :--- |
 | Story ID | `US04` (Spreadsheet: `US-04`) |
 | GitHub Issue | [#5](https://github.com/Lanfarx/Software_Project_Management_26-27/issues/5) |
-| Version / Release | `v0.1.0-sprint1` / local branch `feat/us04-publish-itinerary` (PR `#TBD`) |
-| Environment | Windows, `.NET 10` (`net10.0`, SDK `11.0.100`), `PostgreSQL 16` (`postgres:16-alpine` via Docker), local run (`GitHub Actions` CI pending push/PR) |
+| Version / Release | `v0.1.0-sprint1` / PR `#22` / Commit `159a459` |
+| Environment | Windows, `.NET 10` (`net10.0`, SDK `11.0.100`), `PostgreSQL 16` (`postgres:16-alpine`), `GitHub Actions` |
 | Test date | `2026-12-03` |
-| Unit tests | [`tests/Tests.Unit/Itineraries/PublishItineraryTests.cs`](../../tests/Tests.Unit/Itineraries/PublishItineraryTests.cs) (`US04_AC01_*`–`US04_AC06_*`: 9 methods / 14 xUnit cases passed; 60/60 total unit cases passed locally) |
-| Integration tests | [`tests/Tests.Integration/Itineraries/Us04PublishItineraryTests.cs`](../../tests/Tests.Integration/Itineraries/Us04PublishItineraryTests.cs) (`US04_AC01_*`–`US04_AC06_*`: 7 methods / 11 xUnit cases passed; 70/70 total integration cases passed locally against PostgreSQL 16; Release build 0 warnings/errors; migration `20261203091819_AddPublishedAtUtcToItineraries` verified on existing `Draft` rows) |
-| CI run and `.trx` artifact | Pending push/PR (`GitHub Actions` CI link & `test-results-trx` artifact) |
+| Unit tests | [`tests/Tests.Unit/Itineraries/PublishItineraryTests.cs`](../../tests/Tests.Unit/Itineraries/PublishItineraryTests.cs) (`US04_AC01_*`–`US04_AC06_*`: 9 methods / 14 xUnit cases passed; 60/60 total unit cases passed locally & in CI) |
+| Integration tests | [`tests/Tests.Integration/Itineraries/Us04PublishItineraryTests.cs`](../../tests/Tests.Integration/Itineraries/Us04PublishItineraryTests.cs) (`US04_AC01_*`–`US04_AC06_*`: 7 methods / 11 xUnit cases passed; 70/70 total integration cases passed locally & in CI against PostgreSQL 16; Release build 0 warnings/errors; migration `20261203091819_AddPublishedAtUtcToItineraries` verified on existing `Draft` rows) |
+| CI run and `.trx` artifact | [CI Run #47093163453](https://github.com/Lanfarx/Software_Project_Management_26-27/actions/runs/47093163453) (artifact `test-results-trx`) |
 | Postman collection | [`us04-publish-itinerary.postman_collection.json`](postman/us04-publish-itinerary.postman_collection.json) (Newman 6.2.3: 17/17 requests and 22/22 assertions passed) |
 
 ### Acceptance conditions
@@ -142,7 +142,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 - None found during local verification.
 
 ### Final decision
-- Final decision: `Not accepted` (all 6 ACs passed locally across 130/130 automated tests and 17/17 Newman requests; pending GitHub Actions CI run + `.trx` artifact, teammate PR review/merge, and actual hours logged per `docs/definition-of-done.md`).
+- Final decision: `Accepted` (all 6 ACs passed locally and in CI across 130/130 automated tests and 17/17 Newman requests; PR `#22` reviewed and merged)
 
 ---
 
