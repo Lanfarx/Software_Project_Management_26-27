@@ -1,0 +1,443 @@
+{
+  "info": {
+    "name": "US05 - Browse Published Thematic Itineraries",
+    "description": "Sprint 1 US05 verification requests covering AC01-AC05: empty catalog message, anonymous catalog browsing, Draft exclusion, and published detail with ordered stops and map segments. Run against a clean database so step 01 verifies the empty catalog message.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "draftItineraryId",
+      "value": ""
+    },
+    {
+      "key": "publishedItineraryId",
+      "value": ""
+    },
+    {
+      "key": "stop1Id",
+      "value": ""
+    },
+    {
+      "key": "stop2Id",
+      "value": ""
+    },
+    {
+      "key": "stop3Id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - AC05 Browse Empty Public Catalog Without Auth (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Empty catalog includes an understandable message', function () {",
+              "  pm.expect(json.items).to.be.an('array').and.be.empty;",
+              "  pm.expect(json.message).to.eql('No published itineraries are currently available.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "02 - Setup Create Draft That Stays Unpublished (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('draftItineraryId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hidden Draft Route\",\n  \"theme\": \"History\",\n  \"description\": \"Unpublished draft that must stay hidden from tourists.\",\n  \"geographicArea\": \"Marche\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "03 - Setup Create Itinerary To Publish (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('publishedItineraryId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Medieval Abbeys of Marche\",\n  \"theme\": \"Historical Heritage\",\n  \"description\": \"A curated thematic itinerary connecting Romanesque abbeys, hilltop squares, and historic cathedrals across the Marche countryside with panoramic views at each fixed stop along the route.\",\n  \"geographicArea\": \"Marche\",\n  \"travelMode\": \"Car\",\n  \"estimatedDuration\": \"1 day\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "04 - Setup Add Stop 1 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('stop1Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey of Chiaravalle\",\n  \"description\": \"Romanesque abbey entrance\",\n  \"latitude\": 43.6011,\n  \"longitude\": 13.3144\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{publishedItineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{publishedItineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "05 - Setup Add Stop 2 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('stop2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jesi Piazza\",\n  \"description\": \"Historic square with fountain\",\n  \"latitude\": 43.5227,\n  \"longitude\": 13.2439\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{publishedItineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{publishedItineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "06 - Setup Add Stop 3 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('stop3Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fabriano Cathedral\",\n  \"description\": \"Cathedral entrance\",\n  \"latitude\": 43.3358,\n  \"longitude\": 12.9056\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{publishedItineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{publishedItineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "07 - Setup Reorder Stops Before Publish (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop3Id}}\",\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{publishedItineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{publishedItineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "08 - Setup Publish Itinerary (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.expect(pm.response.json().status).to.eql('Published');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{publishedItineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{publishedItineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "09 - AC01/AC02/AC04 Browse Published Catalog Without Auth (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK without auth headers', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const publishedId = pm.collectionVariables.get('publishedItineraryId');",
+              "const draftId = pm.collectionVariables.get('draftItineraryId');",
+              "pm.test('Includes published itinerary and excludes draft', function () {",
+              "  const ids = json.items.map(x => x.id);",
+              "  pm.expect(ids).to.include(publishedId);",
+              "  pm.expect(ids).to.not.include(draftId);",
+              "  pm.expect(json.message).to.be.null;",
+              "});",
+              "pm.test('Summary exposes title, theme, shortDescription and omits editor metadata', function () {",
+              "  const item = json.items.find(x => x.id === publishedId);",
+              "  pm.expect(item.title).to.eql('Medieval Abbeys of Marche');",
+              "  pm.expect(item.theme).to.eql('Historical Heritage');",
+              "  pm.expect(item.shortDescription).to.be.a('string').and.not.empty;",
+              "  pm.expect(item.responsibleEditorId).to.be.undefined;",
+              "  pm.expect(item.status).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "10 - AC01/AC03 Open Published Detail With Ordered Stops and Map Segments (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK without auth headers', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.test('Returns full description and ordered fixed stops with coordinates', function () {",
+              "  pm.expect(json.description).to.include('panoramic views at each fixed stop');",
+              "  pm.expect(json.stops.map(x => x.id)).to.eql([s3, s1, s2]);",
+              "  pm.expect(json.stops.map(x => x.position)).to.eql([1, 2, 3]);",
+              "  pm.expect(json.stops[0].latitude).to.eql(43.3358);",
+              "  pm.expect(json.stops[0].longitude).to.eql(12.9056);",
+              "});",
+              "pm.test('Returns consecutive segments and coordinate mapSegments', function () {",
+              "  pm.expect(json.segments).to.eql([",
+              "    { fromStopId: s3, toStopId: s1 },",
+              "    { fromStopId: s1, toStopId: s2 }",
+              "  ]);",
+              "  pm.expect(json.mapSegments).to.eql([",
+              "    { order: 1, fromStopId: s3, toStopId: s1, fromLatitude: 43.3358, fromLongitude: 12.9056, toLatitude: 43.6011, toLongitude: 13.3144 },",
+              "    { order: 2, fromStopId: s1, toStopId: s2, fromLatitude: 43.6011, fromLongitude: 13.3144, toLatitude: 43.5227, toLongitude: 13.2439 }",
+              "  ]);",
+              "});",
+              "pm.test('Omits internal editor metadata', function () {",
+              "  pm.expect(json.responsibleEditorId).to.be.undefined;",
+              "  pm.expect(json.status).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries/{{publishedItineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries", "{{publishedItineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "11 - AC04 Draft Itinerary Returns 404 On Public Detail (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('itinerary.not_found');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries/{{draftItineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries", "{{draftItineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "12 - AC04 Unknown Itinerary ID Returns 404 (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('itinerary.not_found');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries/00000000-0000-0000-0000-000000000099",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries", "00000000-0000-0000-0000-000000000099"]
+        }
+      }
+    }
+  ]
+}
