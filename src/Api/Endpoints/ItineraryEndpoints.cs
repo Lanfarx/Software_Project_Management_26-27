@@ -107,7 +107,9 @@ public static class ItineraryEndpoints
         {
             var catalog = await handler.HandleAsync(cancellationToken);
             return Results.Ok(catalog);
-        });
+        })
+            .WithSummary("Browse published thematic itineraries")
+            .Produces<PublicCatalogResponse>(StatusCodes.Status200OK);
 
         publicGroup.MapGet("/{id:guid}", async (
             Guid id,
@@ -117,7 +119,7 @@ public static class ItineraryEndpoints
             var result = await handler.HandleAsync(id, cancellationToken);
             return result.ToHttpResult(Results.Ok);
         })
-            .WithSummary("Get a published itinerary with its ordered fixed stops and route segments")
+            .WithSummary("Get a published itinerary with its description, ordered fixed stops, and map route segments")
             .Produces<PublishedItineraryDetailResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
