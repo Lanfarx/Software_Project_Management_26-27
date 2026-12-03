@@ -48,6 +48,7 @@ internal sealed class FakeItineraryStore : IItineraryStore
                 .Where(x => x.Status == ItineraryStatus.Published)
                 .OrderByDescending(x => x.PublishedAtUtc)
                 .ThenByDescending(x => x.CreatedAtUtc)
+                .ThenBy(x => x.Id)
                 .Select(PublishedItinerarySummary.Projection)
                 .ToArray());
 
