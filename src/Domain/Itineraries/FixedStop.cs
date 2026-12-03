@@ -52,4 +52,23 @@ public sealed class FixedStop
         Coordinates = coordinates.Value;
         return Result.Success(this);
     }
+
+    internal void ValidateForPublish(List<DomainError> errors)
+    {
+        Itinerary.ValidateRequired(Name, "name", "Name", NameMaxLength, errors, "stop");
+        Itinerary.ValidateRequired(Description, "description", "Description", DescriptionMaxLength, errors, "stop");
+        if (Coordinates is null)
+        {
+            errors.Add(new DomainError("stop.coordinates.required", "Stop coordinates are required.", ErrorType.Validation));
+        }
+        else
+        {
+            errors.AddRange(Coordinates.Create(Coordinates.Latitude, Coordinates.Longitude).Errors);
+        }
+
+        if (Position <= 0)
+        {
+            errors.Add(new DomainError("stop.position.invalid", "Stop position must be positive.", ErrorType.Validation));
+        }
+    }
 }

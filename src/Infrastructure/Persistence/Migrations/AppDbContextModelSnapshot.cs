@@ -111,6 +111,10 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("participation_status");
 
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
                     b.Property<string>("ResponsibleEditorId")
                         .IsRequired()
                         .HasMaxLength(100)

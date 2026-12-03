@@ -254,46 +254,4 @@ public sealed class ReorderFixedStopsTests
         var third = draft.AddStop("Fabriano Cathedral", "Cathedral entrance", 43.3358, 12.9056, FixedNow).Value;
         return (draft, first, second, third);
     }
-
-    private sealed class FakeCurrentUser(string? editorId, string? role) : ICurrentUser
-    {
-        public string? EditorId => editorId;
-        public string? Role => role;
-        public bool IsAuthenticatedEditor =>
-            !string.IsNullOrWhiteSpace(EditorId) &&
-            string.Equals(Role?.Trim(), "Editor", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => utcNow;
-    }
-
-    private sealed class FakeItineraryStore : IItineraryStore
-    {
-        public List<Itinerary> Items { get; } = [];
-        public int SaveCalls { get; private set; }
-
-        public Task AddAsync(Itinerary itinerary, CancellationToken cancellationToken)
-        {
-            Items.Add(itinerary);
-            return Task.CompletedTask;
-        }
-
-        public Task<Itinerary?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(Items.SingleOrDefault(x => x.Id == id));
-
-        public Task<Itinerary?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(Items.SingleOrDefault(x => x.Id == id));
-
-        public Task<Result> SaveStopChangesAsync(Itinerary itinerary, CancellationToken cancellationToken)
-        {
-            SaveCalls++;
-            return Task.FromResult(Result.Success());
-        }
-
-        public Task<IReadOnlyList<Itinerary>> ListPublishedAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<Itinerary>>(
-                Items.Where(x => x.Status == ItineraryStatus.Published).ToArray());
-    }
 }

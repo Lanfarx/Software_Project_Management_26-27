@@ -1,0 +1,581 @@
+{
+  "info": {
+    "name": "US04 - Publish Itinerary Keeping Fixed Stop Order",
+    "description": "Sprint 1 US04 verification requests covering AC01-AC06 positive, validation, auth, catalog visibility, stop order preservation, and closed operator participation scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "stop1Id",
+      "value": ""
+    },
+    {
+      "key": "stop2Id",
+      "value": ""
+    },
+    {
+      "key": "stop3Id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Create Draft Itinerary (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.status).to.eql('Draft');",
+              "pm.expect(json.participationStatus).to.eql('Closed');",
+              "pm.collectionVariables.set('itineraryId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Renaissance Florence Walk\",\n  \"theme\": \"Art & Architecture\",\n  \"description\": \"A curated itinerary connecting iconic Renaissance squares and bridges across Florence.\",\n  \"geographicArea\": \"Florence\",\n  \"travelMode\": \"Walking\",\n  \"estimatedDuration\": \"3 hours\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "02 - Reject Publish With Zero Stops (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Reports insufficient stops prerequisite', function () {",
+              "  pm.expect(json.errors.map(x => x.code)).to.include('itinerary.publish.insufficient_stops');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "03 - Draft Itinerary Hidden From Public Detail (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors[0].code).to.eql('itinerary.not_found');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries/{{itineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries", "{{itineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "04 - Add Stop 1 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('stop1Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Piazza del Duomo\",\n  \"description\": \"Cathedral and Baptistery square\",\n  \"latitude\": 43.7731,\n  \"longitude\": 11.2560\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "05 - Reject Publish With Only One Stop (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors.map(x => x.code)).to.include('itinerary.publish.insufficient_stops');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "06 - Add Stop 2 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('stop2Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Piazza della Signoria\",\n  \"description\": \"Palazzo Vecchio and Loggia dei Lanzi\",\n  \"latitude\": 43.7696,\n  \"longitude\": 11.2558\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "07 - Add Stop 3 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('stop3Id', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ponte Vecchio\",\n  \"description\": \"Medieval stone arch bridge\",\n  \"latitude\": 43.7680,\n  \"longitude\": 11.2531\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops"]
+        }
+      }
+    },
+    {
+      "name": "08 - Reorder Stops Before Publish (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.expect(json.stops.map(x => x.id)).to.eql([s3, s1, s2]);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop3Id}}\",\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    },
+    {
+      "name": "09 - Reject Publish Without Auth Headers (401 Unauthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('auth.unauthorized');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "10 - Reject Publish By Non-Editor Role (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('auth.forbidden');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "operator-1" },
+          { "key": "X-User-Role", "value": "Operator" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "11 - Reject Publish By Different Editor (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('itinerary.forbidden');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-2" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "12 - Reject Publish For Unknown Itinerary (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('itinerary.not_found');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/00000000-0000-0000-0000-000000000099/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "00000000-0000-0000-0000-000000000099", "publish"]
+        }
+      }
+    },
+    {
+      "name": "13 - Publish Valid Itinerary (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Transitions to Published with PublishedAtUtc and Closed participation', function () {",
+              "  pm.expect(json.status).to.eql('Published');",
+              "  pm.expect(json.publishedAtUtc).to.not.be.null;",
+              "  pm.expect(json.participationStatus).to.eql('Closed');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "14 - Reject Re-Publish Of Already Published Itinerary (409 Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409 Conflict', function () {",
+              "  pm.response.to.have.status(409);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('itinerary.already_published');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "publish"]
+        }
+      }
+    },
+    {
+      "name": "15 - Public Catalog Lists Published Itinerary (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const id = pm.collectionVariables.get('itineraryId');",
+              "pm.test('Published itinerary appears in public catalog', function () {",
+              "  pm.expect(json.items.map(x => x.id)).to.include(id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries"]
+        }
+      }
+    },
+    {
+      "name": "16 - Public Detail Preserves Saved Stop Order (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "const s1 = pm.collectionVariables.get('stop1Id');",
+              "const s2 = pm.collectionVariables.get('stop2Id');",
+              "const s3 = pm.collectionVariables.get('stop3Id');",
+              "pm.test('Tourist sees exact saved stop order and derived segments', function () {",
+              "  pm.expect(json.stops.map(x => x.id)).to.eql([s3, s1, s2]);",
+              "  pm.expect(json.stops.map(x => x.position)).to.eql([1, 2, 3]);",
+              "  pm.expect(json.segments).to.eql([",
+              "    { fromStopId: s3, toStopId: s1 },",
+              "    { fromStopId: s1, toStopId: s2 }",
+              "  ]);",
+              "});",
+              "pm.test('Tourist DTO omits internal editor metadata', function () {",
+              "  pm.expect(json.responsibleEditorId).to.be.undefined;",
+              "  pm.expect(json.createdAtUtc).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/itineraries/{{itineraryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "itineraries", "{{itineraryId}}"]
+        }
+      }
+    },
+    {
+      "name": "17 - Reject Post-Publish Stop Reorder (409 Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409 Conflict', function () {",
+              "  pm.response.to.have.status(409);",
+              "});",
+              "pm.expect(pm.response.json().errors[0].code).to.eql('itinerary.not_draft');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Editor-Id", "value": "editor-1" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stopIds\": [\n    \"{{stop1Id}}\",\n    \"{{stop2Id}}\",\n    \"{{stop3Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops/order",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "editor", "itineraries", "{{itineraryId}}", "stops", "order"]
+        }
+      }
+    }
+  ]
+}

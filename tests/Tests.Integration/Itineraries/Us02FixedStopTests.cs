@@ -53,8 +53,8 @@ public sealed class Us02FixedStopTests(PostgresApiFixture fixture)
 
         first.AddStop("Abbey", "Entrance", 43, 13, draft.UpdatedAtUtc).IsSuccess.Should().BeTrue();
         stale.AddStop("Museum", "South door", 44, 14, draft.UpdatedAtUtc).IsSuccess.Should().BeTrue();
-        (await firstStore.SaveStopChangesAsync(first, default)).IsSuccess.Should().BeTrue();
-        var collision = await staleStore.SaveStopChangesAsync(stale, default);
+        (await firstStore.SaveChangesAsync(first, default)).IsSuccess.Should().BeTrue();
+        var collision = await staleStore.SaveChangesAsync(stale, default);
 
         collision.Errors.Should().ContainSingle().Which.Code.Should().Be("itinerary.concurrent_change");
         (await ReadDraftAsync(owner, path)).Stops.Should().ContainSingle().Which.Name.Should().Be("Abbey");

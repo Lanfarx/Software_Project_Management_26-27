@@ -30,7 +30,7 @@ public sealed class ReorderFixedStopsHandler(
             return Result.Failure<ItineraryResponse>(reordered.Errors);
         }
 
-        var saved = await store.SaveStopChangesAsync(itinerary, cancellationToken);
+        var saved = await store.SaveChangesAsync(itinerary, cancellationToken);
         return saved.IsSuccess
             ? Result.Success(ItineraryResponse.FromDomain(itinerary))
             : Result.Failure<ItineraryResponse>(saved.Errors);

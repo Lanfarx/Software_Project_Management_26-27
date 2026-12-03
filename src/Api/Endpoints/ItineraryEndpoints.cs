@@ -81,13 +81,45 @@ public static class ItineraryEndpoints
             return result.ToHttpResult(Results.Ok);
         });
 
-        endpoints.MapGet("/api/itineraries", async (
+        editorGroup.MapPost("/{id:guid}/publish", async (
+            Guid id,
+            PublishItineraryHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await handler.HandleAsync(id, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
+        })
+            .WithSummary("Publish a draft itinerary")
+            .Produces<ItineraryResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        var publicGroup = endpoints
+            .MapGroup("/api/itineraries")
+            .WithTags("Public Itineraries");
+
+        publicGroup.MapGet("/", async (
             ListPublishedItinerariesHandler handler,
             CancellationToken cancellationToken) =>
         {
             var catalog = await handler.HandleAsync(cancellationToken);
             return Results.Ok(catalog);
-        }).WithTags("Public Itineraries");
+        });
+
+        publicGroup.MapGet("/{id:guid}", async (
+            Guid id,
+            GetPublishedItineraryHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await handler.HandleAsync(id, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
+        })
+            .WithSummary("Get a published itinerary with its ordered fixed stops and route segments")
+            .Produces<PublishedItineraryDetailResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return endpoints;
     }

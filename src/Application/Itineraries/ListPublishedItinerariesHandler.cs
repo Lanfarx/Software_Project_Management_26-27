@@ -4,9 +4,8 @@ public sealed class ListPublishedItinerariesHandler(IItineraryStore store)
 {
     public async Task<PublicCatalogResponse> HandleAsync(CancellationToken cancellationToken)
     {
-        var published = await store.ListPublishedAsync(cancellationToken);
-        var items = published.Select(PublishedItinerarySummary.FromDomain).ToArray();
-        var message = items.Length == 0
+        var items = await store.ListPublishedAsync(cancellationToken);
+        var message = items.Count == 0
             ? "No published itineraries are currently available."
             : null;
 

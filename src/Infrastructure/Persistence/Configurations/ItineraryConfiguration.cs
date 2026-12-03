@@ -68,6 +68,9 @@ public sealed class ItineraryConfiguration : IEntityTypeConfiguration<Itinerary>
             .HasColumnName("updated_at_utc")
             .IsRequired();
 
+        builder.Property(x => x.PublishedAtUtc)
+            .HasColumnName("published_at_utc");
+
         builder.HasIndex(x => x.Status);
         builder.HasIndex(x => x.ResponsibleEditorId);
 
