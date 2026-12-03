@@ -90,7 +90,7 @@ public sealed class Itinerary
     {
         if (Status != ItineraryStatus.Draft)
         {
-            return StopsRequireDraft();
+            return Result.Failure<FixedStop>(StopsRequireDraftError());
         }
 
         var position = _stops.Count == 0 ? 1 : _stops.Max(stop => stop.Position) + 1;
@@ -109,7 +109,7 @@ public sealed class Itinerary
     {
         if (Status != ItineraryStatus.Draft)
         {
-            return StopsRequireDraft();
+            return Result.Failure<FixedStop>(StopsRequireDraftError());
         }
 
         var stop = _stops.Find(stop => stop.Id == stopId);
@@ -128,8 +128,101 @@ public sealed class Itinerary
         return result;
     }
 
-    private static Result<FixedStop> StopsRequireDraft() => Result.Failure<FixedStop>(new DomainError(
-        "itinerary.not_draft", "Stops can only be changed on a draft itinerary.", ErrorType.Conflict));
+    /// <summary>
+    /// Applies an explicit 1-based stop sequence to a draft itinerary without altering stop details.
+    /// </summary>
+    public Result ReorderStops(IReadOnlyList<Guid>? stopIds, DateTimeOffset utcNow)
+    {
+        if (Status != ItineraryStatus.Draft)
+        {
+            return Result.Failure(StopsRequireDraftError());
+        }
+
+        if (stopIds is null)
+        {
+            return Result.Failure(new DomainError(
+                "stops.order.required",
+                "Stop order sequence is required.",
+                ErrorType.Validation));
+        }
+
+        if (_stops.Count == 0 && stopIds.Count == 0)
+        {
+            return Result.Failure(new DomainError(
+                "stops.order.empty",
+                "Cannot define stop order for an itinerary with no fixed stops.",
+                ErrorType.Validation));
+        }
+
+        var errors = new List<DomainError>();
+        var stopsById = _stops.ToDictionary(stop => stop.Id);
+        var seen = new HashSet<Guid>();
+        var duplicates = new List<Guid>();
+        var unknown = new List<Guid>();
+
+        foreach (var stopId in stopIds)
+        {
+            if (!seen.Add(stopId))
+            {
+                if (!duplicates.Contains(stopId))
+                {
+                    duplicates.Add(stopId);
+                }
+
+                continue;
+            }
+
+            if (!stopsById.ContainsKey(stopId))
+            {
+                unknown.Add(stopId);
+            }
+        }
+
+        if (duplicates.Count > 0)
+        {
+            errors.Add(new DomainError(
+                "stops.order.duplicate",
+                $"The stop sequence contains duplicate stop IDs: {string.Join(", ", duplicates)}.",
+                ErrorType.Validation));
+        }
+
+        if (unknown.Count > 0)
+        {
+            errors.Add(new DomainError(
+                "stops.order.unknown_stop",
+                $"The stop sequence references stops that do not belong to this itinerary: {string.Join(", ", unknown)}.",
+                ErrorType.Validation));
+        }
+
+        var missing = _stops
+            .Where(stop => !seen.Contains(stop.Id))
+            .Select(stop => stop.Id)
+            .ToArray();
+        if (missing.Length > 0)
+        {
+            errors.Add(new DomainError(
+                "stops.order.missing_stops",
+                $"The stop sequence must include all stops of the itinerary. Missing stop IDs: {string.Join(", ", missing)}.",
+                ErrorType.Validation));
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure(errors);
+        }
+
+        for (var i = 0; i < stopIds.Count; i++)
+        {
+            stopsById[stopIds[i]].UpdatePosition(i + 1);
+        }
+
+        _stops.Sort((left, right) => left.Position.CompareTo(right.Position));
+        UpdatedAtUtc = utcNow;
+        return Result.Success();
+    }
+
+    private static DomainError StopsRequireDraftError() => new(
+        "itinerary.not_draft", "Stops can only be changed on a draft itinerary.", ErrorType.Conflict);
 
     internal static string ValidateRequired(
         string? value,

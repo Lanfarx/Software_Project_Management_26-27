@@ -71,6 +71,16 @@ public static class ItineraryEndpoints
             return result.ToHttpResult(Results.Ok);
         });
 
+        editorGroup.MapPut("/{id:guid}/stops/order", async (
+            Guid id,
+            ReorderStopsRequest request,
+            ReorderFixedStopsHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await handler.HandleAsync(id, request, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
+        });
+
         endpoints.MapGet("/api/itineraries", async (
             ListPublishedItinerariesHandler handler,
             CancellationToken cancellationToken) =>

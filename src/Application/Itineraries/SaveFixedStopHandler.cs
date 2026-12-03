@@ -14,25 +14,14 @@ public sealed class SaveFixedStopHandler(
         FixedStopRequest request,
         CancellationToken cancellationToken)
     {
-        var editor = currentUser.RequireEditor();
-        if (editor.IsFailure)
+        var itineraryResult = await ItineraryAccess.LoadOwnedForUpdateAsync(
+            store, currentUser, itineraryId, cancellationToken);
+        if (itineraryResult.IsFailure)
         {
-            return Result.Failure<FixedStopResponse>(editor.Errors);
+            return Result.Failure<FixedStopResponse>(itineraryResult.Errors);
         }
 
-        var itinerary = await store.FindForUpdateAsync(itineraryId, cancellationToken);
-        if (itinerary is null)
-        {
-            return Result.Failure<FixedStopResponse>(new DomainError(
-                "itinerary.not_found", $"Itinerary '{itineraryId}' was not found.", ErrorType.NotFound));
-        }
-
-        var ownership = itinerary.EnsureOwnedBy(editor.Value);
-        if (ownership.IsFailure)
-        {
-            return Result.Failure<FixedStopResponse>(ownership.Errors);
-        }
-
+        var itinerary = itineraryResult.Value;
         var now = timeProvider.GetUtcNow();
         var stop = stopId is Guid id
             ? itinerary.EditStop(id, request.Name, request.Description, request.Latitude, request.Longitude, now)

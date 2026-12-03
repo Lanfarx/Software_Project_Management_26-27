@@ -11,7 +11,7 @@ public sealed class FixedStop
 
     public Guid Id { get; private init; }
     public Guid ItineraryId { get; private init; }
-    public int Position { get; private init; }
+    public int Position { get; private set; }
     public string Name { get; private set; } = null!;
     public string Description { get; private set; } = null!;
     public Coordinates Coordinates { get; private set; } = null!;
@@ -21,6 +21,16 @@ public sealed class FixedStop
     {
         var stop = new FixedStop { Id = Guid.NewGuid(), ItineraryId = itineraryId, Position = position };
         return stop.Edit(name, description, latitude, longitude);
+    }
+
+    internal void UpdatePosition(int position)
+    {
+        if (position <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(position), "Stop position must be positive.");
+        }
+
+        Position = position;
     }
 
     internal Result<FixedStop> Edit(string? name, string? description, double? latitude, double? longitude)
