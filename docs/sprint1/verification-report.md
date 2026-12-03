@@ -13,7 +13,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | [US02](#us02) | `US-02` | 5 | `v0.1.0-sprint1` (PR `#15`) | 5 / 5 | None | `Accepted` |
 | [US03](#us03) | `US-03` | 3 | `v0.1.0-sprint1` (PR `#18`) | 5 / 5 | None | `Accepted` |
 | [US04](#us04) | `US-04` | 3 | `v0.1.0-sprint1` (PR `#22`) | 6 / 6 | None | `Accepted` |
-| [US05](#us05) | `US-05` | 2 | `v0.1.0-sprint1` (TBD) | 0 / 5 | None recorded yet | `Pending` |
+| [US05](#us05) | `US-05` | 2 | `v0.1.0-sprint1` (PR `#24`) | 5 / 5 | None | `Accepted` |
 
 ---
 
