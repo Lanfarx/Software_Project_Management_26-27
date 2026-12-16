@@ -224,6 +224,20 @@ public sealed class Itinerary
         return Result.Success();
     }
 
+    public static DomainError ParticipationClosedError { get; } = new("itinerary.participation_closed",
+        "Participation is closed. New proposals require a published itinerary with open participation.", ErrorType.Conflict);
+
+    public Result EnsureOpenForProposals() =>
+        Status == ItineraryStatus.Published && ParticipationStatus == ParticipationStatus.Open
+            ? Result.Success()
+            : Result.Failure(ParticipationClosedError);
+
+    public bool HasSegment(Guid fromStopId, Guid toStopId)
+    {
+        var from = _stops.Find(stop => stop.Id == fromStopId);
+        return from is not null && _stops.Exists(stop => stop.Id == toStopId && stop.Position - 1 == from.Position);
+    }
+
     public Result<bool> SetParticipationStatus(ParticipationStatus nextStatus, DateTimeOffset changedAt)
     {
         if (nextStatus is not (ParticipationStatus.Open or ParticipationStatus.Closed))

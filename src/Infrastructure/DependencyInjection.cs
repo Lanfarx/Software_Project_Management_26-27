@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TouristItineraries.Application.Experiences;
 using TouristItineraries.Application.Itineraries;
 using TouristItineraries.Infrastructure.Persistence;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IItineraryStore, EfItineraryStore>();
+        services.AddScoped<IProposalStore, EfProposalStore>();
 
         return services;
     }

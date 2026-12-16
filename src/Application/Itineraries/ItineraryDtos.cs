@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using TouristItineraries.Application.Experiences;
 using TouristItineraries.Domain.Itineraries;
 
 namespace TouristItineraries.Application.Itineraries;
@@ -110,6 +111,7 @@ public sealed record PublishedItineraryDetailResponse(
     public IReadOnlyList<FixedStopResponse> Stops { get; init; } = [];
     public IReadOnlyList<RouteSegmentResponse> Segments { get; init; } = [];
     public IReadOnlyList<MapSegmentResponse> MapSegments { get; init; } = [];
+    public IReadOnlyList<ExperienceResponse> Experiences { get; init; } = [];
 
     public static PublishedItineraryDetailResponse FromDomain(Itinerary itinerary)
     {

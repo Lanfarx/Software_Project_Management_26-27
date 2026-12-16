@@ -17,6 +17,7 @@ public sealed class GetPublishedItineraryHandler(IItineraryStore store)
                 ErrorType.NotFound));
         }
 
-        return Result.Success(PublishedItineraryDetailResponse.FromDomain(itinerary));
+        var experiences = await store.ListApprovedExperiencesAsync(id, cancellationToken);
+        return Result.Success(PublishedItineraryDetailResponse.FromDomain(itinerary) with { Experiences = experiences });
     }
 }

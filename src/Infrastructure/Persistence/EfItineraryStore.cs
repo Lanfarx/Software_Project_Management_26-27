@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using TouristItineraries.Application.Experiences;
 using TouristItineraries.Application.Itineraries;
 using TouristItineraries.Domain.Common;
+using TouristItineraries.Domain.Experiences;
 using TouristItineraries.Domain.Itineraries;
 using TouristItineraries.Infrastructure.Persistence.Configurations;
 
@@ -88,10 +90,28 @@ public sealed class EfItineraryStore(AppDbContext dbContext) : IItineraryStore
         }
     }
 
-    public async Task<IReadOnlyList<PublishedItinerarySummary>> ListPublishedAsync(CancellationToken cancellationToken) =>
-        await dbContext.Itineraries
-            .AsNoTracking()
-            .Where(x => x.Status == ItineraryStatus.Published)
+    public Task<IReadOnlyList<PublishedItinerarySummary>> ListPublishedAsync(CancellationToken cancellationToken) =>
+        ListSummariesAsync(PublishedItineraries(), cancellationToken);
+
+    public Task<IReadOnlyList<PublishedItinerarySummary>> ListOpenAsync(CancellationToken cancellationToken) =>
+        ListSummariesAsync(PublishedItineraries().Where(x => x.ParticipationStatus == ParticipationStatus.Open),
+            cancellationToken);
+
+    public async Task<IReadOnlyList<ExperienceResponse>> ListApprovedExperiencesAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var proposals = await dbContext.Set<ExperienceProposal>().AsNoTracking()
+            .Where(proposal => proposal.ItineraryId == id && proposal.Status == ProposalStatus.Approved)
+            .OrderBy(proposal => proposal.CreatedAtUtc).ThenBy(proposal => proposal.Id)
+            .ToListAsync(cancellationToken);
+        return proposals.Select(ExperienceResponse.FromDomain).ToArray();
+    }
+
+    private IQueryable<Itinerary> PublishedItineraries() =>
+        dbContext.Itineraries.AsNoTracking().Where(x => x.Status == ItineraryStatus.Published);
+
+    private static async Task<IReadOnlyList<PublishedItinerarySummary>> ListSummariesAsync(
+        IQueryable<Itinerary> itineraries, CancellationToken cancellationToken) =>
+        await itineraries
             .OrderByDescending(x => x.PublishedAtUtc)
             .ThenByDescending(x => x.CreatedAtUtc)
             .ThenBy(x => x.Id)
@@ -99,9 +119,7 @@ public sealed class EfItineraryStore(AppDbContext dbContext) : IItineraryStore
             .ToListAsync(cancellationToken);
 
     public Task<Itinerary?> FindPublishedByIdAsync(Guid id, CancellationToken cancellationToken) =>
-        dbContext.Itineraries
-            .AsNoTracking()
-            .Where(x => x.Id == id && x.Status == ItineraryStatus.Published)
+        PublishedItineraries()
             .Include(x => x.Stops.OrderBy(stop => stop.Position))
-            .SingleOrDefaultAsync(cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 }

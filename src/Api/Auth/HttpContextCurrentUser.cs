@@ -5,9 +5,11 @@ namespace TouristItineraries.Api.Auth;
 public sealed class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
     public const string EditorIdHeader = "X-Editor-Id";
+    public const string OperatorIdHeader = "X-Operator-Id";
     public const string UserRoleHeader = "X-User-Role";
 
     public string? EditorId => ReadHeader(EditorIdHeader);
+    public string? OperatorId => ReadHeader(OperatorIdHeader);
     public string? Role => ReadHeader(UserRoleHeader);
 
     public bool IsAuthenticatedEditor =>

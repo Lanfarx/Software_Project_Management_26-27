@@ -4,24 +4,29 @@ using TouristItineraries.Api.Auth;
 
 namespace TouristItineraries.Api.OpenApi;
 
-public sealed class EditorHeadersOperationTransformer : IOpenApiOperationTransformer
+public sealed class CallerHeadersOperationTransformer : IOpenApiOperationTransformer
 {
     public Task TransformAsync(
         OpenApiOperation operation,
         OpenApiOperationTransformerContext context,
         CancellationToken cancellationToken)
     {
-        var isEditorOperation = operation.Tags?.Any(t =>
-            string.Equals(t.Name, "Editor Itineraries", StringComparison.Ordinal)) ?? false;
-
-        if (!isEditorOperation)
+        var role = operation.Tags?.Select(tag => tag.Name).FirstOrDefault(name =>
+            name is "Editor Itineraries" or "Operator Proposals") switch
+        {
+            "Editor Itineraries" => "Editor",
+            "Operator Proposals" => "Operator",
+            _ => null
+        };
+        if (role is null)
         {
             return Task.CompletedTask;
         }
 
         operation.Parameters ??= [];
-        AddHeaderParameter(operation.Parameters, HttpContextCurrentUser.EditorIdHeader, "Unique identifier of the authenticated editor.");
-        AddHeaderParameter(operation.Parameters, HttpContextCurrentUser.UserRoleHeader, "Caller role (must be Editor for editor endpoints).");
+        var identityHeader = role == "Editor" ? HttpContextCurrentUser.EditorIdHeader : HttpContextCurrentUser.OperatorIdHeader;
+        AddHeaderParameter(operation.Parameters, identityHeader, $"Unique identifier of the authenticated {role.ToLowerInvariant()}.");
+        AddHeaderParameter(operation.Parameters, HttpContextCurrentUser.UserRoleHeader, $"Caller role (must be {role}).");
 
         return Task.CompletedTask;
     }
