@@ -1,4 +1,5 @@
 using TouristItineraries.Application.Common;
+using TouristItineraries.Application.Experiences;
 using TouristItineraries.Application.Itineraries;
 using TouristItineraries.Domain.Common;
 using TouristItineraries.Domain.Itineraries;
@@ -8,6 +9,7 @@ namespace TouristItineraries.Tests.Unit.Itineraries;
 internal sealed class FakeCurrentUser(string? editorId, string? role) : ICurrentUser
 {
     public string? EditorId => editorId;
+    public string? OperatorId => null;
     public string? Role => role;
     public bool IsAuthenticatedEditor =>
         !string.IsNullOrWhiteSpace(EditorId) &&
@@ -54,4 +56,13 @@ internal sealed class FakeItineraryStore : IItineraryStore
 
     public Task<Itinerary?> FindPublishedByIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(x => x.Id == id && x.Status == ItineraryStatus.Published));
+
+    public async Task<IReadOnlyList<PublishedItinerarySummary>> ListOpenAsync(CancellationToken cancellationToken)
+    {
+        var openIds = Items.Where(item => item.ParticipationStatus == ParticipationStatus.Open).Select(item => item.Id).ToHashSet();
+        return (await ListPublishedAsync(cancellationToken)).Where(item => openIds.Contains(item.Id)).ToArray();
+    }
+
+    public Task<IReadOnlyList<ExperienceResponse>> ListApprovedExperiencesAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ExperienceResponse>>([]);
 }

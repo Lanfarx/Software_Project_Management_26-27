@@ -23,6 +23,105 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("TouristItineraries.Domain.Experiences.ExperienceProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_minutes");
+
+                    b.Property<Guid>("FromStopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_stop_id");
+
+                    b.Property<Guid>("ItineraryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("itinerary_id");
+
+                    b.Property<string>("LocationLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("location_label");
+
+                    b.Property<string>("OperatorId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operator_id");
+
+                    b.Property<decimal>("PriceEur")
+                        .HasColumnType("numeric")
+                        .HasColumnName("price_eur");
+
+                    b.Property<string>("Pricing")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("pricing");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("ToStopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_stop_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Coordinates", "TouristItineraries.Domain.Experiences.ExperienceProposal.Coordinates#Coordinates", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("longitude");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromStopId");
+
+                    b.HasIndex("ToStopId");
+
+                    b.HasIndex("ItineraryId", "Status");
+
+                    b.ToTable("experience_proposals", (string)null);
+                });
+
             modelBuilder.Entity("TouristItineraries.Domain.Itineraries.FixedStop", b =>
                 {
                     b.Property<Guid>("Id")
@@ -200,6 +299,56 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
                     b.HasIndex("ItineraryId", "ChangedAtUtc");
 
                     b.ToTable("itinerary_participation_changes", (string)null);
+                });
+
+            modelBuilder.Entity("TouristItineraries.Domain.Experiences.ExperienceProposal", b =>
+                {
+                    b.HasOne("TouristItineraries.Domain.Itineraries.FixedStop", null)
+                        .WithMany()
+                        .HasForeignKey("FromStopId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TouristItineraries.Domain.Itineraries.Itinerary", null)
+                        .WithMany()
+                        .HasForeignKey("ItineraryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TouristItineraries.Domain.Itineraries.FixedStop", null)
+                        .WithMany()
+                        .HasForeignKey("ToStopId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.OwnsMany("TouristItineraries.Domain.Experiences.WeeklyTimeSlot", "Schedule", b1 =>
+                        {
+                            b1.Property<Guid>("ProposalId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("proposal_id");
+
+                            b1.Property<string>("Day")
+                                .HasMaxLength(9)
+                                .HasColumnType("character varying(9)")
+                                .HasColumnName("day");
+
+                            b1.Property<long>("StartsAt")
+                                .HasColumnType("bigint")
+                                .HasColumnName("starts_at_ticks");
+
+                            b1.Property<long>("EndsAt")
+                                .HasColumnType("bigint")
+                                .HasColumnName("ends_at_ticks");
+
+                            b1.HasKey("ProposalId", "Day", "StartsAt");
+
+                            b1.ToTable("experience_proposal_time_slots", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProposalId");
+                        });
+
+                    b.Navigation("Schedule");
                 });
 
             modelBuilder.Entity("TouristItineraries.Domain.Itineraries.FixedStop", b =>
