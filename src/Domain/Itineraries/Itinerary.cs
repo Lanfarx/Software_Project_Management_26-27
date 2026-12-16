@@ -14,6 +14,7 @@ public sealed class Itinerary
     public const int MinimumStopsForPublication = 2;
 
     private readonly List<FixedStop> _stops = [];
+    private readonly List<ParticipationChange> _participationChanges = [];
 
     private Itinerary() { }
 
@@ -221,6 +222,33 @@ public sealed class Itinerary
         _stops.Sort((left, right) => left.Position.CompareTo(right.Position));
         UpdatedAtUtc = utcNow;
         return Result.Success();
+    }
+
+    public Result<bool> SetParticipationStatus(ParticipationStatus nextStatus, DateTimeOffset changedAt)
+    {
+        if (nextStatus is not (ParticipationStatus.Open or ParticipationStatus.Closed))
+        {
+            return Result.Failure<bool>(new DomainError("participation.status.invalid",
+                "Participation status must be Open or Closed.", ErrorType.Validation));
+        }
+
+        if (Status != ItineraryStatus.Published)
+        {
+            return Result.Failure<bool>(new DomainError("itinerary.not_published",
+                "Participation can only be changed on a published itinerary.", ErrorType.Conflict));
+        }
+
+        if (ParticipationStatus == nextStatus)
+        {
+            return Result.Success(false);
+        }
+
+        var changedAtUtc = changedAt.ToUniversalTime();
+        _participationChanges.Add(
+            new ParticipationChange(Id, ResponsibleEditorId, ParticipationStatus, nextStatus, changedAtUtc));
+        ParticipationStatus = nextStatus;
+        UpdatedAtUtc = changedAtUtc;
+        return Result.Success(true);
     }
 
     public Result Publish(DateTimeOffset utcNow)
