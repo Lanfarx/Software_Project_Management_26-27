@@ -26,7 +26,7 @@ Source documents and tracking references:
 
 ## Sprint 2 user stories and acceptance conditions
 
-### US06 (`US-06` in `.xlsx`, Story Points: `To be estimated`, GitHub Issue `#26`)
+### US06 (`US-06` in `.xlsx`, Story Points: `3`, GitHub Issue `#26`)
 
 - Epic: Epic 3 - Participation of economic operators
 - Actor: Editor
@@ -41,7 +41,7 @@ Source documents and tracking references:
 | **AC05** | Only an authorized editor can change the participation status.                                       |
 | **AC06** | The system records the editor, date and time of every participation status change.                   |
 
-### US07 (`US-07` in `.xlsx`, Story Points: `To be estimated`, GitHub Issue `#27`)
+### US07 (`US-07` in `.xlsx`, Story Points: `8`, GitHub Issue `#27`)
 
 - Epic: Epic 3 - Participation of economic operators
 - Actor: Economic operator
@@ -60,7 +60,7 @@ Source documents and tracking references:
 | **AC09** | An unapproved proposal cannot be selected by the tourist; for Approved proposals, price, days, time slots and duration are returned by the tourist consultation services before selection.         |
 | **AC10** | Changing the price of an already approved proposal returns it to Pending approval status, as specified by US16.                                                                                     |
 
-### US08 (`US-08` in `.xlsx`, Story Points: `To be estimated`, GitHub Issue `#28`)
+### US08 (`US-08` in `.xlsx`, Story Points: `3`, GitHub Issue `#28`)
 
 - Epic: Epic 3 - Participation of economic operators
 - Actor: Economic operator
