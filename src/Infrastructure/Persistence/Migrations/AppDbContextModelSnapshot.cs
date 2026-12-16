@@ -18,7 +18,7 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -163,6 +163,45 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
                     b.ToTable("itineraries", (string)null);
                 });
 
+            modelBuilder.Entity("TouristItineraries.Domain.Itineraries.ParticipationChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at_utc");
+
+                    b.Property<string>("EditorId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("editor_id");
+
+                    b.Property<Guid>("ItineraryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("itinerary_id");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("new_status");
+
+                    b.Property<string>("PreviousStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("previous_status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItineraryId", "ChangedAtUtc");
+
+                    b.ToTable("itinerary_participation_changes", (string)null);
+                });
+
             modelBuilder.Entity("TouristItineraries.Domain.Itineraries.FixedStop", b =>
                 {
                     b.HasOne("TouristItineraries.Domain.Itineraries.Itinerary", null)
@@ -172,9 +211,20 @@ namespace TouristItineraries.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TouristItineraries.Domain.Itineraries.ParticipationChange", b =>
+                {
+                    b.HasOne("TouristItineraries.Domain.Itineraries.Itinerary", null)
+                        .WithMany("_participationChanges")
+                        .HasForeignKey("ItineraryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TouristItineraries.Domain.Itineraries.Itinerary", b =>
                 {
                     b.Navigation("Stops");
+
+                    b.Navigation("_participationChanges");
                 });
 #pragma warning restore 612, 618
         }

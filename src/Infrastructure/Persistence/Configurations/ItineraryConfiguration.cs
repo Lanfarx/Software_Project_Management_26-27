@@ -79,5 +79,9 @@ public sealed class ItineraryConfiguration : IEntityTypeConfiguration<Itinerary>
             .WithOne()
             .HasForeignKey(x => x.ItineraryId);
         builder.Navigation(x => x.Stops).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany<ParticipationChange>("_participationChanges")
+            .WithOne()
+            .HasForeignKey(change => change.ItineraryId);
     }
 }
