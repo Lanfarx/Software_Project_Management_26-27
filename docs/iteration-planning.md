@@ -11,22 +11,35 @@ Sprint 1 documents:
 - Acceptance criteria and our assumptions: [`docs/sprint1/acceptance-criteria.md`](sprint1/acceptance-criteria.md)
 - Verification record: [`docs/sprint1/verification-report.md`](sprint1/verification-report.md)
 
+**Sprint 1 outcome:** completed and released as `v0.1.0-sprint1` (16/16 Story Points accepted across US01–US05, 26/26 ACs passed, 16 actual hours logged, measured velocity = 16 SP, independently verified on `2026-12-07`).
+
+## Sprint 2 scope and goal
+
+For Sprint 2, we commit to the updated Product Owner specifications for US06 (`#26`), US07 (`#27`), and US08 (`#28`) from `user_stories_sprint1_US06_US08.pdf`. Together, these three stories introduce economic operator participation: opening published itineraries with an audit trail (`US06`), proposing experiences with pricing, weekly schedules, and duration on open segments (`US07`), and copying existing proposals across segments (`US08`).
+
+Story Points for `US06`–`US08` are currently marked `To be estimated` (`TBD`) until we re-estimate them against the revised story scope (`file_valutazione_user_story .xlsx` retains the original baseline estimates for historical comparison).
+
+Sprint 2 documents:
+
+- Acceptance criteria and our assumptions: [`docs/sprint2/acceptance-criteria.md`](sprint2/acceptance-criteria.md)
+- Verification record: [`docs/sprint2/verification-report.md`](sprint2/verification-report.md)
+
 ## How we estimate and track velocity
 
-We size stories using Fibonacci Story Points (`1, 2, 3, 5, 8, 13`), combining logic complexity, implementation effort, and unknowns rather than hours. Across all 24 stories, our human estimates in `file_valutazione_user_story .xlsx` total 102 points.
+We size stories using Fibonacci Story Points (`1, 2, 3, 5, 8, 13`), combining logic complexity, implementation effort, and unknowns rather than hours. Across all 24 stories, our initial human estimates in `file_valutazione_user_story .xlsx` total 102 points.
 
-Because we work asynchronously in 2-week sprints, we start Sprint 1 with a conservative 16-point commitment. Only stories that pass all acceptance criteria and meet [`docs/definition-of-done.md`](definition-of-done.md) count toward our measured velocity; incomplete stories carry zero points. Once Sprint 1 finishes, we will use our actual velocity to adjust the forecast for Sprints 2 through 6.
+Because we work asynchronously in 2-week sprints, we started Sprint 1 with a conservative 16-point commitment. Only stories that pass all acceptance criteria and meet [`docs/definition-of-done.md`](definition-of-done.md) count toward our measured velocity; incomplete stories carry zero points. With Sprint 1 achieving 16 SP, we will re-estimate the revised Sprint 2 stories (`US06`–`US08`) and rebalance Sprints 3 through 6 once Sprint 2 concludes.
 
 ## Sprint roadmap (forecast)
 
-| Sprint | Stories                            | Story points | Deliverable                                                                            |
-| :----- | :--------------------------------- | :----------: | :------------------------------------------------------------------------------------- |
-| 1      | US01, US02, US03, US04, US05       |      16      | Draft creation, geolocated stops, stop ordering, publication, public catalog           |
-| 2      | US06, US07 (split), US08, US14     |      17      | Open participation, operator experience proposals with pricing, editor review          |
-| 3      | US15, US17, US20, US22, US21, US11 |      16      | Proposal decisions and alerts, itinerary withdrawal and duplication, tourist selection |
-| 4      | US12, US13, US16, US23             |      17      | Cost calculation, personalized summary, proposal edits/withdrawal, keyword search      |
-| 5      | US18 (split), US19, US24           |      15      | Map-ready route data, proposal resubmission, shareable summary link                    |
-| 6      | US09 (split), US10 (split)         |      21      | Territory radius search and nearby-itinerary alerts for operators                      |
+| Sprint | Stories                            | Story points | Deliverable                                                                                 |
+| :----- | :--------------------------------- | :----------: | :------------------------------------------------------------------------------------------ |
+| 1      | US01, US02, US03, US04, US05       | 16 (done)    | Draft creation, geolocated stops, stop ordering, publication, public catalog (`v0.1.0-sprint1`) |
+| 2      | US06, US07 (split), US08           |     TBD      | Open participation (with audit), operator proposals (pricing/schedule/duration), copy proposal |
+| 3      | US14, US15, US17, US20, US22, US21, US11 |  19 (est.)   | Proposal moderation and alerts, itinerary withdrawal/duplication, tourist selection         |
+| 4      | US12, US13, US16, US23             |      17      | Cost calculation, personalized summary, proposal edits/withdrawal, keyword search           |
+| 5      | US18 (split), US19, US24           |      15      | Map-ready route data, proposal resubmission, shareable summary link                         |
+| 6      | US09 (split), US10 (split)         |      21      | Territory radius search and nearby-itinerary alerts for operators                           |
 
 ## Full backlog and dependencies
 
@@ -39,17 +52,17 @@ The Story Point values below are our team estimates from `file_valutazione_user_
 | US03 | Editor   | Define and modify order of fixed stops           | US02                         |      3       |       1        |
 | US04 | Editor   | Publish itinerary keeping fixed stop order       | US03                         |      3       |       1        |
 | US05 | Tourist  | Browse published thematic itineraries            | US04                         |      2       |       1        |
-| US06 | Editor   | Open itinerary to operator participation         | US04                         |      3       |       2        |
-| US07 | Operator | Propose experience on an open segment            | US06                         |      8       |       2        |
-| US08 | Operator | Specify free or paid experience and price        | US07                         |      3       |       2        |
-| US14 | Editor   | Review pending operator proposals                | US07                         |      3       |       2        |
+| US06 | Editor   | Open itinerary to operator participation (updated PO spec + audit) | US04        | TBD (orig. 3) |       2        |
+| US07 | Operator | Propose experience on open segment (pricing, schedule, duration)   | US02, US06  | TBD (orig. 8) |       2        |
+| US08 | Operator | Copy a proposal to another segment (updated PO spec)               | US07        | TBD (orig. 3) |       2        |
+| US14 | Editor   | Review pending operator proposals                                  | US07        |      3       |       3        |
 | US15 | Editor   | Approve or reject operator proposals             | US14                         |      3       |       3        |
 | US17 | Tourist  | View available experiences along segments        | US15, US05                   |      3       |       3        |
 | US20 | Operator | Notify operator of proposal outcome              | US15                         |      2       |       3        |
 | US22 | Editor   | Withdraw itinerary from publication              | US04, US06, US07             |      2       |       3        |
 | US21 | Editor   | Duplicate existing itinerary as draft            | US01, US02, US03             |      3       |       3        |
 | US11 | Tourist  | Select and deselect optional experiences         | US17                         |      3       |       3        |
-| US12 | Tourist  | Calculate total cost of selected experiences     | US11, US08                   |      2       |       4        |
+| US12 | Tourist  | Calculate total cost of selected experiences     | US11, US07                   |      2       |       4        |
 | US13 | Tourist  | Generate summary of personalized itinerary       | US11, US12                   |      5       |       4        |
 | US16 | Operator | Modify or withdraw operator proposal             | US07, US15                   |      5       |       4        |
 | US23 | Tourist  | Search itineraries by keyword and theme          | US05, US22                   |      5       |       4        |
@@ -63,13 +76,13 @@ Notes on sizing:
 
 - US02 (5 SP) and US18 (8 SP) carry extra weight because of coordinate validation, stop editing, and map-ready route payloads.
 - US09 (8 SP) and US10 (13 SP) have the highest uncertainty due to segment-radius distance checks, notification preferences, and duplicate prevention.
-- US08 (3 SP) is paired with US07 in Sprint 2 because an operator cannot submit a proposal without specifying whether it is free or paid.
+- Under the updated PO specification (11 Dec 2026), pricing moved into US07 and US08 covers copying an existing proposal to another segment; required development and verification order in Sprint 2 is `US06 -> US07 -> US08` (with US06–US08 estimated individually on the `1, 2, 3, 5, 8, 13` scale).
 
 ## Splitting stories rated 8 or higher
 
 Before starting work on stories sized at 8 or 13 points, we plan to split each into smaller deliverables:
 
-- **US07 (8 SP):** separate basic proposal submission on an open segment from mandatory-field validation, closed-participation checks, and pending visibility rules.
+- **US07 (TBD, orig. 8 SP):** separate core proposal submission on an open segment (pricing and coordinates) from optional weekly schedule/time-slot and duration validation, closed-participation checks, and approved-only tourist visibility rules.
 - **US18 (8 SP):** separate returning ordered fixed stops for map display from overlaying and updating selected experiences.
 - **US09 (8 SP):** separate searching open itineraries by location and radius from returning matching segments and empty-result messages.
 - **US10 (13 SP):** separate operator notification preference management from deduplicated alert generation when an itinerary opens.
@@ -150,3 +163,40 @@ Do not write code.
 | `T3`    | Implement/verify public itinerary detail endpoint returning description, ordered fixed stops, and map coordinates/segments (`404` on `Draft` or missing ID) | Frenco2003 | 1 | Enforce explicit `OrderBy` on stop position in EF Core, include stop coordinates plus derived route segments for map representation, and return `404 ProblemDetails` for both non-existent and `Draft` IDs without leaking existence (`AC03`, `AC04`). | Implement/verify `GET /api/itineraries/{id}` returning full description, explicitly ordered fixed stops with coordinates and segments, and `404 ProblemDetails` for `Draft` or unknown IDs (1h). |
 | `T4`    | Write unit and integration tests covering anonymous access, `Draft` exclusion, ordered stops/map data, and empty catalog message | Frenco2003 | 1 | Estimate is tight if covering all negative/boundary cases: test empty catalog message, mixed `Draft`/`Published` isolation on list and detail (`404` on `Draft` and malformed/unknown GUID), stop sequence preservation after reordering, and no auth headers required (`AC01`–`AC05`). | Write xUnit and PostgreSQL integration tests covering anonymous list/detail access, `Draft` exclusion (`404` on detail), ordered stops and map coordinates/segments, and empty catalog message (1–1.5h). |
 | `T5`    | Update Postman collection, record verification evidence in `verification-report.md` and `README.md`, and perform code review | Frenco2003 | 1 | Include Postman requests for empty catalog, populated list, valid detail, and `404` on `Draft` ID; record `Pass`/`Fail` evidence for `AC01`–`AC05` in `verification-report.md` and `README.md` before final review (`DoD`). | Update and run Postman collection (empty, list, detail, `Draft` 404), record `AC01`–`AC05` evidence in `verification-report.md` and `README.md`, and complete code review (1h). |
+
+## Sprint 2 Task Breakdown (Human Baseline vs. LLM Review)
+
+Keep each story's table empty until its owner writes and commits their own Human Baseline (`Task ID`, `Human Baseline Task`, `Owner`, `Est. Hours`) first. Once the human baseline is committed, run the LLM review prompt below before filling `LLM Review Findings` and `Final Agreed Task`:
+
+```text
+Context: We are building a backend-only .NET 10 REST API (PostgreSQL + EF Core, xUnit + FluentAssertions, no UI, pre-existing accounts via X-Editor-Id / X-Operator-Id and X-User-Role headers) for a Tourist Itinerary Management System.
+
+User Story (<USXX>, <SP> SP):
+<paste verbatim story description and all Acceptance Conditions AC01..AC0N from docs/sprint2/acceptance-criteria.md>
+
+Our Human Task Breakdown:
+<paste your Task ID | Task | Est. Hours rows>
+
+Review our task breakdown against every Acceptance Condition and our Definition of Done (automated unit/integration tests, EF Core migrations if needed, Postman collection, verification report).
+List concisely:
+1. Missed activities or hidden technical tasks.
+2. Missing edge cases or negative test scenarios.
+3. Tasks whose effort looks underestimated, and a brief suggested final task list.
+Do not write code.
+```
+
+### US06: Open an itinerary to participation by economic operators (SP: TBD)
+
+| Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
+| :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
+
+### US07: Propose an experience associated with an itinerary segment (SP: TBD)
+
+| Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
+| :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
+
+### US08: Copy a proposal to another segment (SP: TBD)
+
+| Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
+| :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
+
