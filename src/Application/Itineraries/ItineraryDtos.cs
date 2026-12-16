@@ -3,6 +3,8 @@ using TouristItineraries.Domain.Itineraries;
 
 namespace TouristItineraries.Application.Itineraries;
 
+public sealed record SetParticipationStatusRequest(string? ParticipationStatus);
+
 public sealed record CreateItineraryRequest(
     string? Title,
     string? Theme,

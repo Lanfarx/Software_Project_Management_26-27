@@ -1,0 +1,535 @@
+{
+  "info": {
+    "name": "US06 - Open and close operator participation",
+    "description": "Run in order against a migrated Sprint 2 API. The collection creates a new itinerary per run. See the verification report for audit database evidence and the US07 proposal checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "editorId",
+      "value": "editor-us06"
+    },
+    {
+      "key": "otherEditorId",
+      "value": "another-editor-us06"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "publishedAtUtc",
+      "value": ""
+    },
+    {
+      "key": "openedAtUtc",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create a draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Abbeys\",\n  \"theme\": \"Heritage\",\n  \"description\": \"Walking route\",\n  \"geographicArea\": \"Marche\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('itineraryId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Reject opening a draft",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409', () => { pm.response.to.have.status(409); });",
+              "pm.test('Returns explanatory ProblemDetails', () => { const problem = pm.response.json(); pm.expect(problem.errors.map(error => error.code)).to.include('itinerary.not_published'); pm.expect(problem.detail).to.be.a('string').and.not.be.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add the first stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add the second stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Museum\",\n  \"description\": \"South door\",\n  \"latitude\": 44,\n  \"longitude\": 13\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish the itinerary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Participation is Closed', () => { pm.expect(body.participationStatus).to.eql('Closed'); });",
+              "pm.collectionVariables.set('publishedAtUtc', new Date(body.publishedAtUtc).getTime());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC05 Reject another editor opening participation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{otherEditorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 403', () => { pm.response.to.have.status(403); });",
+              "pm.test('Returns explanatory ProblemDetails', () => { const problem = pm.response.json(); pm.expect(problem.errors.map(error => error.code)).to.include('itinerary.forbidden'); pm.expect(problem.detail).to.be.a('string').and.not.be.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Open participation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Participation is Open', () => { pm.expect(body.participationStatus).to.eql('Open'); });",
+              "pm.test('Publication and publication time are preserved', () => { pm.expect(body.status).to.eql('Published'); pm.expect(new Date(body.publishedAtUtc).getTime()).to.eql(pm.collectionVariables.get('publishedAtUtc')); });",
+              "pm.collectionVariables.set('openedAtUtc', new Date(body.updatedAtUtc).getTime());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC05 Reject an unauthenticated closing request",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 401', () => { pm.response.to.have.status(401); });",
+              "pm.test('Returns explanatory ProblemDetails', () => { const problem = pm.response.json(); pm.expect(problem.errors.map(error => error.code)).to.include('auth.unauthorized'); pm.expect(problem.detail).to.be.a('string').and.not.be.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject an invalid participation status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Published\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.test('Returns explanatory ProblemDetails', () => { const problem = pm.response.json(); pm.expect(problem.errors.map(error => error.code)).to.include('participation.status.invalid'); pm.expect(problem.detail).to.be.a('string').and.not.be.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat the current state",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Participation is Open', () => { pm.expect(body.participationStatus).to.eql('Open'); });",
+              "pm.test('Publication and publication time are preserved', () => { pm.expect(body.status).to.eql('Published'); pm.expect(new Date(body.publishedAtUtc).getTime()).to.eql(pm.collectionVariables.get('publishedAtUtc')); });",
+              "pm.test('The update time stays the same', () => { pm.expect(new Date(body.updatedAtUtc).getTime()).to.eql(pm.collectionVariables.get('openedAtUtc')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Close participation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Participation is Closed', () => { pm.expect(body.participationStatus).to.eql('Closed'); });",
+              "pm.test('Publication and publication time are preserved', () => { pm.expect(body.status).to.eql('Published'); pm.expect(new Date(body.publishedAtUtc).getTime()).to.eql(pm.collectionVariables.get('publishedAtUtc')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Read the saved state",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Participation is Closed', () => { pm.expect(body.participationStatus).to.eql('Closed'); });",
+              "pm.test('Publication and publication time are preserved', () => { pm.expect(body.status).to.eql('Published'); pm.expect(new Date(body.publishedAtUtc).getTime()).to.eql(pm.collectionVariables.get('publishedAtUtc')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Verify the itinerary is still public",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
