@@ -212,4 +212,10 @@ Do not write code.
 
 | Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
 | :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
+| `T1` | Check US08 requirements and edge cases (copying across itineraries, field overrides, link to original proposal, same-segment rejection) | Frenco2003 | <1 | | |
+| `T2` | Update the `Proposal` entity to store the reference to the original proposal and copy timestamp, and check if a DB migration is needed | Frenco2003 | <1 | | |
+| `T3` | Reuse the `X-Operator-Id` and `X-User-Role` checks so only the operator who owns the proposal can copy it | Frenco2003 | <1 | | |
+| `T4` | Build the endpoint to copy a proposal to another segment of an `Open` itinerary, allowing optional field edits before saving in `Pending approval` | Frenco2003 | 1.5 | | |
+| `T5` | Write unit and integration tests for valid copies, edited fields, same-segment/closed-itinerary/auth errors, and independence from the original | Frenco2003 | 1 | | |
+| `T6` | Add US08 Postman collection, fill in the sprint verification report and README, and review the code | Frenco2003 | 1 | | |
 
