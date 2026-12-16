@@ -24,4 +24,4 @@ Only User Stories that are both complete and marked `Accepted` count toward our 
 
 ## Updates
 
-Status: draft, pending sign-off by all three group members. We review and adjust this Definition of Done during Sprint Retrospectives.
+Status: approved by all three group members (Sprint 1 Retrospective). We review and adjust this Definition of Done during Sprint Retrospectives.
