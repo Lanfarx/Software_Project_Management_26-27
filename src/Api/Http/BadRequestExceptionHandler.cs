@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,17 +17,23 @@ public sealed class BadRequestExceptionHandler(IProblemDetailsService problemDet
         }
 
         httpContext.Response.StatusCode = badRequest.StatusCode;
+        var problem = new ProblemDetails
+        {
+            Title = "Bad Request",
+            Detail = badRequest.Message,
+            Status = badRequest.StatusCode
+        };
+        if (badRequest.InnerException is JsonException { Path: { Length: > 1 } field })
+        {
+            problem.Detail = $"The JSON value at '{field}' is invalid.";
+            problem.Extensions["errors"] = new[] { new { code = "request.invalid_json", field, message = problem.Detail } };
+        }
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Title = "Bad Request",
-                Detail = badRequest.Message,
-                Status = badRequest.StatusCode
-            }
+            ProblemDetails = problem
         });
     }
 }
