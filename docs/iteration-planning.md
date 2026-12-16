@@ -185,12 +185,19 @@ List concisely:
 Do not write code.
 ```
 
-### US06: Open an itinerary to participation by economic operators (SP: TBD)
+### US06: Open an itinerary to participation by economic operators (SP: 3)
 
 | Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
 | :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
+| T1 | Implement the corresponding controls for itinerary "Published" and "Open" states made by an operator | TommasoCosci03 | <0.5 | The editor endpoint needs its own `Published` guard (AC01, AC04). The operator submission path will enforce `Open` (AC02). | Add the `Published` precondition to US06. Return `409 Conflict` for drafts. Enforce `Open` in the US07 submission handler. |
+| T2 | Implement the control for being sure that the proposal is referred to a segment of the itinerary | TommasoCosci03 | <0.5 | A valid pair of stop IDs must be consecutive, in order, and belong to the target itinerary (AC02). | Track segment validation under US07. Link its successful submission test to US06 AC02. |
+| T3 | Implement the explanatory message when the ParticipationStatus is "Closed" | TommasoCosci03 | <0.5 | The closed-state error needs an explanatory message and a test that confirms rejection saves no proposal (AC03). | Return an explanatory `ProblemDetails` from the US07 submission handler when participation is closed. Cover it in the shared integration flow. |
+| T4 | Handle X-Editor-Id and X-User-Role headers and block non-Editor users | TommasoCosci03 | <0.5 | A caller with the `Editor` role may still lack permission on the target itinerary (AC05). | Reuse caller-header handling and require the responsible editor for both transitions. Cover `401` for missing or invalid headers and `403` for a wrong role or another editor. |
+| T5 | Develop the endpoint for updating the ParticipationStatus field | TommasoCosci03 | 1 | The estimate is tight if it also covers closing, input validation, and failure handling (AC01, AC04). | Implement and persist both transitions while preserving `Published`. Define responses for unknown itineraries, invalid status values, and requests that repeat the current status. |
+| T6 | Write automated tests to verify that the feature works in the different cases | TommasoCosci03 | 1 | Re-estimate for unit tests, PostgreSQL integration tests, and audit read-back (AC01, AC04–AC06). AC02–AC03 need the combined flow. | Test successful open and close, drafts, authorization failures, invalid input, unchanged state on rejection, and persisted audit entries. With US07, test successful submission when open and rejection when closed. |
+| T7 | Prepare the Postman collection, verify and update the documentation, review the code | TommasoCosci03 | <1 | Re-estimate for Postman execution, peer review, and gathering per-AC evidence in addition to writing the collection. | Update and run Postman, update affected docs, complete peer review, and record observed local, CI `.trx`, and Postman evidence in the verification report. Cite the combined flow for AC02–AC03. |
 
-### US07: Propose an experience associated with an itinerary segment (SP: TBD)
+### US07: Propose an experience associated with an itinerary segment (SP: 8)
 
 | Task ID | Human Baseline Task | Owner | Est. Hours | LLM Review Findings (Missed Activities / Edge Cases) | Final Agreed Task |
 | :------ | :------------------ | :---- | :--------- | :--------------------------------------------------- | :---------------- |
