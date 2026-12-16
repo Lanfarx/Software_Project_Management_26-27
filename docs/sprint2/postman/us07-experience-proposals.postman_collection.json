@@ -1,0 +1,604 @@
+{
+  "info": {
+    "name": "US07 - Submit an experience proposal",
+    "description": "Run against a migrated Sprint 2 API. Every run creates a new itinerary. Approved-state fixtures and all ten ACs are covered by the automated suite.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "editorId",
+      "value": "editor-us07"
+    },
+    {
+      "key": "operatorId",
+      "value": "operator-us07"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "fromStopId",
+      "value": ""
+    },
+    {
+      "key": "toStopId",
+      "value": ""
+    },
+    {
+      "key": "proposalId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Abbeys\",\n  \"theme\": \"Heritage\",\n  \"description\": \"Historic route\",\n  \"geographicArea\": \"Marche\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('itineraryId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add first stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey\",\n  \"description\": \"Main entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('fromStopId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add next stop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/stops",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Museum\",\n  \"description\": \"South door\",\n  \"latitude\": 44,\n  \"longitude\": 13\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('toStopId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish itinerary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/publish"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open participation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Browse open itineraries",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Lists the newly opened itinerary', () => { pm.expect(body.map(itinerary => itinerary.id)).to.include(pm.collectionVariables.get('itineraryId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC01 Select an existing segment",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Returns the ordered pair', () => { pm.expect(body.segments).to.deep.include({fromStopId: pm.collectionVariables.get('fromStopId'), toStopId: pm.collectionVariables.get('toStopId')}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC02 AC03 AC05 AC06 Submit a free proposal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}/proposals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{fromStopId}}\",\n  \"toStopId\": \"{{toStopId}}\",\n  \"title\": \"Guided tour\",\n  \"description\": \"Visit the abbey\",\n  \"locationLabel\": \"Main entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13,\n  \"pricing\": \"Free\",\n  \"durationMinutes\": 60,\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"startsAt\": \"09:00:00\",\n      \"endsAt\": \"10:00:00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('proposalId', body.experience.id);",
+              "pm.test('Returns a pending proposal for the caller', () => { pm.expect(body.status).to.eql('PendingApproval'); pm.expect(body.operatorId).to.eql(pm.collectionVariables.get('operatorId')); });",
+              "pm.test('Returns price, location and schedule', () => { pm.expect(body.experience).to.include({pricing:'Free', priceEur:0, latitude:43, longitude:13, durationMinutes:60}); pm.expect(body.experience.schedule[0].day).to.eql('Monday'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC06 Read the stored proposal",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/proposals/{{proposalId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Persists the free cost and pending status', () => { pm.expect(body.experience.priceEur).to.eql(0); pm.expect(body.status).to.eql('PendingApproval'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC03 Submit a paid proposal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}/proposals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{fromStopId}}\",\n  \"toStopId\": \"{{toStopId}}\",\n  \"title\": \"Guided tour\",\n  \"description\": \"Visit the abbey\",\n  \"locationLabel\": \"Main entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13,\n  \"pricing\": \"Paid\",\n  \"durationMinutes\": 60,\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"startsAt\": \"09:00:00\",\n      \"endsAt\": \"10:00:00\"\n    }\n  ],\n  \"priceEur\": 12.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('Stores the paid EUR amount', () => { pm.expect(body.experience.priceEur).to.eql(12.5); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC04 Reject a negative paid price",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}/proposals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{fromStopId}}\",\n  \"toStopId\": \"{{toStopId}}\",\n  \"title\": \"Guided tour\",\n  \"description\": \"Visit the abbey\",\n  \"locationLabel\": \"Main entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13,\n  \"pricing\": \"Paid\",\n  \"durationMinutes\": 60,\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"startsAt\": \"09:00:00\",\n      \"endsAt\": \"10:00:00\"\n    }\n  ],\n  \"priceEur\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.test('Reports proposal.priceEur.invalid', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('proposal.priceEur.invalid'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC07 Reject invalid coordinates",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}/proposals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{fromStopId}}\",\n  \"toStopId\": \"{{toStopId}}\",\n  \"title\": \"Guided tour\",\n  \"description\": \"Visit the abbey\",\n  \"locationLabel\": \"Main entrance\",\n  \"latitude\": 100,\n  \"longitude\": 13,\n  \"pricing\": \"Free\",\n  \"durationMinutes\": 60,\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"startsAt\": \"09:00:00\",\n      \"endsAt\": \"10:00:00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.test('Reports proposal.latitude.out_of_range', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('proposal.latitude.out_of_range'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC09 Keep pending proposals out of the tourist detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('No pending proposals are exposed', () => { pm.expect(body.experiences).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close participation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Editor-Id",
+            "value": "{{editorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Editor"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{itineraryId}}/participation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC08 and US06 AC03 Reject submissions when closed",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Operator-Id",
+            "value": "{{operatorId}}"
+          },
+          {
+            "key": "X-User-Role",
+            "value": "Operator"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operator/itineraries/{{itineraryId}}/proposals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{fromStopId}}\",\n  \"toStopId\": \"{{toStopId}}\",\n  \"title\": \"Guided tour\",\n  \"description\": \"Visit the abbey\",\n  \"locationLabel\": \"Main entrance\",\n  \"latitude\": 43,\n  \"longitude\": 13,\n  \"pricing\": \"Free\",\n  \"durationMinutes\": 60,\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"startsAt\": \"09:00:00\",\n      \"endsAt\": \"10:00:00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409', () => { pm.response.to.have.status(409); });",
+              "pm.test('Reports itinerary.participation_closed', () => { pm.expect(pm.response.json().errors.map(error => error.code)).to.include('itinerary.participation_closed'); });",
+              "pm.test('Explains the rejection', () => { pm.expect(pm.response.json().detail).to.contain('Participation is closed'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
