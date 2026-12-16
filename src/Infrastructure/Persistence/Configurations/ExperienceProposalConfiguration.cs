@@ -9,7 +9,12 @@ public sealed class ExperienceProposalConfiguration : IEntityTypeConfiguration<E
 {
     public void Configure(EntityTypeBuilder<ExperienceProposal> builder)
     {
-        builder.ToTable("experience_proposals");
+        builder.ToTable("experience_proposals", table =>
+        {
+            table.HasCheckConstraint(
+                "ck_experience_proposals_copy_metadata",
+                "source_proposal_id IS NULL OR copied_at_utc IS NOT NULL");
+        });
         builder.HasKey(proposal => proposal.Id);
         builder.Property(proposal => proposal.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(proposal => proposal.ItineraryId).HasColumnName("itinerary_id");
@@ -33,13 +38,18 @@ public sealed class ExperienceProposalConfiguration : IEntityTypeConfiguration<E
         builder.Property(proposal => proposal.PriceEur).HasColumnName("price_eur");
         builder.Property(proposal => proposal.DurationMinutes).HasColumnName("duration_minutes");
         builder.Property(proposal => proposal.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(32);
+        builder.Property(proposal => proposal.SourceProposalId).HasColumnName("source_proposal_id");
+        builder.Property(proposal => proposal.CopiedAtUtc).HasColumnName("copied_at_utc");
         builder.Property(proposal => proposal.CreatedAtUtc).HasColumnName("created_at_utc");
         builder.Property(proposal => proposal.UpdatedAtUtc).HasColumnName("updated_at_utc");
         builder.Property<uint>("xmin").IsRowVersion();
         builder.HasOne<Itinerary>().WithMany().HasForeignKey(proposal => proposal.ItineraryId);
         builder.HasOne<FixedStop>().WithMany().HasForeignKey(proposal => proposal.FromStopId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<FixedStop>().WithMany().HasForeignKey(proposal => proposal.ToStopId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ExperienceProposal>().WithMany().HasForeignKey(proposal => proposal.SourceProposalId)
+            .OnDelete(DeleteBehavior.SetNull);
         builder.HasIndex(proposal => new { proposal.ItineraryId, proposal.Status });
+        builder.HasIndex(proposal => proposal.SourceProposalId);
 
         builder.OwnsMany(proposal => proposal.Schedule, slots =>
         {
