@@ -52,8 +52,8 @@ The Story Point values below are our team estimates from `file_valutazione_user_
 | US03 | Editor   | Define and modify order of fixed stops           | US02                         |      3       |       1        |
 | US04 | Editor   | Publish itinerary keeping fixed stop order       | US03                         |      3       |       1        |
 | US05 | Tourist  | Browse published thematic itineraries            | US04                         |      2       |       1        |
-| US06 | Editor   | Open itinerary to operator participation (updated PO spec + audit) | US04        | TBD (orig. 3) |       2        |
-| US07 | Operator | Propose experience on open segment (pricing, schedule, duration)   | US02, US06  | TBD (orig. 8) |       2        |
+| US06 | Editor   | Open itinerary to operator participation (updated PO spec + audit) | US04        |     3       |       2        |
+| US07 | Operator | Propose experience on open segment (pricing, schedule, duration)   | US02, US06  |     8       |       2        |
 | US08 | Operator | Copy a proposal to another segment (updated PO spec)               | US07        | TBD (orig. 3) |       2        |
 | US14 | Editor   | Review pending operator proposals                                  | US07        |      3       |       3        |
 | US15 | Editor   | Approve or reject operator proposals             | US14                         |      3       |       3        |
