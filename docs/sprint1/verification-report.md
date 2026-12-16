@@ -152,26 +152,26 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | Field | Value |
 | :--- | :--- |
 | Story ID | `US05` (Spreadsheet: `US-05`) |
-| GitHub Issue | `#TBD` |
-| Version / Release | `v0.1.0-sprint1` / PR `#TBD` / Commit `TBD` |
-| Environment | `.NET 10.0 SDK`, `PostgreSQL 16`, `GitHub Actions` |
-| Test date | `TBD` |
-| Unit tests | `TBD` (`tests/Tests.Unit/...`) |
-| Integration tests | `TBD` (`tests/Tests.Integration/...`) |
-| CI run and `.trx` artifact | `TBD` |
-| Postman collection | `TBD` (`docs/sprint1/postman/...`) |
+| GitHub Issue | [#6](https://github.com/Lanfarx/Software_Project_Management_26-27/issues/6) |
+| Version / Release | `v0.1.0-sprint1` / PR `#24` (Commit `087388f`), PR `#25` (Commit `2156a81`) |
+| Environment | `.NET 10.0 SDK`, `PostgreSQL 16` (`Docker`), `GitHub Actions` (PO/Reviewer check: macOS, `.NET 10`, PostgreSQL 16, Newman `6.2.1` on `2026-12-07`) |
+| Test date | `2026-12-03` (independent verification: `2026-12-07`) |
+| Unit tests | [`tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs) (`US05_AC01_*`–`US05_AC05_*`: 6 tests passed; 66/66 total unit tests passed locally, in CI, and in PO verification) |
+| Integration tests | [`tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs) (`US05_AC01_*`–`US05_AC05_*`: 5 tests passed; 75/75 total integration tests passed locally, in CI, and in PO verification against PostgreSQL 16) |
+| CI run and `.trx` artifact | [CI Run #47175272137](https://github.com/Lanfarx/Software_Project_Management_26-27/actions/runs/47175272137) / [CI Run #47177639973](https://github.com/Lanfarx/Software_Project_Management_26-27/actions/runs/47177639973) (artifact `test-results-trx`) |
+| Postman collection | [`us05-browse-published-itineraries.postman_collection.json`](postman/us05-browse-published-itineraries.postman_collection.json) (Newman 6.2.1: 12/12 requests and 18/18 assertions passed) |
 
 ### Acceptance conditions
 | AC ID | Verbatim Acceptance Condition | Verification Evidence | Outcome (Pass/Fail) |
 | :--- | :--- | :--- | :--- |
-| **AC01** | The tourist can view the list of itineraries in Published status without authenticating. | `TBD` | `Pending` |
-| **AC02** | For each itinerary, at least title, theme and a short description are shown. | `TBD` | `Pending` |
-| **AC03** | When opening an itinerary, the tourist sees the description, the fixed stops in order and their position on the map. | `TBD` | `Pending` |
-| **AC04** | Itineraries in Draft status do not appear in the list and cannot be browsed through the public views. | `TBD` | `Pending` |
-| **AC05** | When there are no published itineraries, the system shows an understandable message instead of an empty list with no explanation. | `TBD` | `Pending` |
+| **AC01** | The tourist can view the list of itineraries in Published status without authenticating. | Unit ([`US05_AC01_PublicHandlers_RequireNoAuthenticationContextAndReturnPublishedData`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L16)) + Integration ([`US05_AC01_PublicEndpoints_WithoutAuthenticationHeadersOrWithTouristRole_Return200`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs#L20)) + Postman requests `09`, `10` | `Pass` |
+| **AC02** | For each itinerary, at least title, theme and a short description are shown. | Unit ([`US05_AC02_ListPublishedHandler_ReturnsOrderedSummariesWithShortDescriptionAndOmitsDrafts`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L41), [`US05_AC02_ListPublishedHandler_TieBreaksEqualTimestampsDeterministicallyById`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L69)) + Integration ([`US05_AC02_GetPublicCatalog_MixedDraftAndPublished_ReturnsOnlyPublishedSummariesInDeterministicOrder`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs#L44)) + Postman request `09` | `Pass` |
+| **AC03** | When opening an itinerary, the tourist sees the description, the fixed stops in order and their position on the map. | Unit ([`US05_AC03_GetPublishedHandler_ReturnsFullDescriptionOrderedStopsAndMapSegments`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L88)) + Integration ([`US05_AC03_GetPublicDetail_ReturnsFullDescriptionOrderedStopsCoordinatesAndMapSegments`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs#L98)) + Postman request `10` | `Pass` |
+| **AC04** | Itineraries in Draft status do not appear in the list and cannot be browsed through the public views. | Unit ([`US05_AC04_PublicHandlers_ExcludeDraftsAndReturnNotFoundForDraftOrUnknownId`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L134)) + Integration ([`US05_AC04_GetPublicViews_ExcludeDraftItinerariesAndReturn404OnDraftUnknownOrMalformedId`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs#L152)) + Postman requests `09`, `11`, `12` | `Pass` |
+| **AC05** | When there are no published itineraries, the system shows an understandable message instead of an empty list with no explanation. | Unit ([`US05_AC05_ListPublishedHandler_WhenEmptyOrOnlyDrafts_ReturnsEmptyListWithUnderstandableMessage`](../../tests/Tests.Unit/Itineraries/BrowsePublishedItinerariesTests.cs#L161)) + Integration ([`US05_AC05_GetPublicCatalog_WhenEmptyOrOnlyDraftsExist_Returns200WithEmptyItemsAndExplanation`](../../tests/Tests.Integration/Itineraries/Us05BrowsePublishedItinerariesTests.cs#L169)) + Postman request `01` | `Pass` |
 
 ### Residual defects
-- None recorded yet.
+- None.
 
 ### Final decision
-- Final decision: `Pending` (allowed final values: `Accepted` or `Not accepted`)
+- Final decision: `Accepted` (all 5 ACs passed locally, in CI across 141/141 automated tests, and in independent Newman verification `2026-12-07`; PR `#24` and PR `#25` reviewed and merged)
