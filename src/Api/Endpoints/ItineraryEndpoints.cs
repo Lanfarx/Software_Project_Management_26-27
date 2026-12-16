@@ -97,6 +97,23 @@ public static class ItineraryEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        editorGroup.MapPut("/{id:guid}/participation", async (
+            Guid id,
+            SetParticipationStatusRequest request,
+            SetParticipationStatusHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await handler.HandleAsync(id, request, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
+        })
+            .WithSummary("Open or close participation on a published itinerary")
+            .Produces<ItineraryResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         var publicGroup = endpoints
             .MapGroup("/api/itineraries")
             .WithTags("Public Itineraries");
