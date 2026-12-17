@@ -1,0 +1,804 @@
+{
+  "info": {
+    "name": "US08 - Copy a proposal to another segment",
+    "description": "Sprint 2 US08 verification requests covering AC01-AC06: prefill, copy across open itineraries and segments, field overrides with US07 validation, same-segment rejection, non-owner/missing/closed rejections, and independent copy link metadata.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "editorId",
+      "value": "editor-us08"
+    },
+    {
+      "key": "operatorId",
+      "value": "operator-us08"
+    },
+    {
+      "key": "otherOperatorId",
+      "value": "other-operator-us08"
+    },
+    {
+      "key": "sourceItineraryId",
+      "value": ""
+    },
+    {
+      "key": "sourceStop1Id",
+      "value": ""
+    },
+    {
+      "key": "sourceStop2Id",
+      "value": ""
+    },
+    {
+      "key": "targetItineraryId",
+      "value": ""
+    },
+    {
+      "key": "targetStop1Id",
+      "value": ""
+    },
+    {
+      "key": "targetStop2Id",
+      "value": ""
+    },
+    {
+      "key": "targetStop3Id",
+      "value": ""
+    },
+    {
+      "key": "closedItineraryId",
+      "value": ""
+    },
+    {
+      "key": "closedStop1Id",
+      "value": ""
+    },
+    {
+      "key": "closedStop2Id",
+      "value": ""
+    },
+    {
+      "key": "sourceProposalId",
+      "value": ""
+    },
+    {
+      "key": "copiedProposalId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Setup Create Source Draft",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('sourceItineraryId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Marche Abbeys Source\",\n  \"theme\": \"Heritage\",\n  \"description\": \"Source route for proposal copy tests\",\n  \"geographicArea\": \"Marche\"\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries"
+      }
+    },
+    {
+      "name": "02 - Setup Add Source Stop 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('sourceStop1Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Abbey of Chiaravalle\",\n  \"description\": \"Main gate\",\n  \"latitude\": 43.6011,\n  \"longitude\": 13.3144\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{sourceItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "03 - Setup Add Source Stop 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('sourceStop2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jesi Piazza\",\n  \"description\": \"Historic square\",\n  \"latitude\": 43.5227,\n  \"longitude\": 13.2439\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{sourceItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "04 - Setup Publish and Open Source Itinerary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{sourceItineraryId}}/publish"
+      }
+    },
+    {
+      "name": "05 - Setup Open Source Participation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{sourceItineraryId}}/participation"
+      }
+    },
+    {
+      "name": "06 - Setup Create Target Draft",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('targetItineraryId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Conero Coast Target\",\n  \"theme\": \"Nature\",\n  \"description\": \"Target open itinerary\",\n  \"geographicArea\": \"Conero\"\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries"
+      }
+    },
+    {
+      "name": "07 - Setup Add Target Stop 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('targetStop1Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Portonovo Bay\",\n  \"description\": \"Bay viewpoint\",\n  \"latitude\": 43.5629,\n  \"longitude\": 13.5919\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{targetItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "08 - Setup Add Target Stop 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('targetStop2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sirolo Belvedere\",\n  \"description\": \"Terrace over the sea\",\n  \"latitude\": 43.5245,\n  \"longitude\": 13.6161\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{targetItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "09 - Setup Add Target Stop 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('targetStop3Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Numana Harbor\",\n  \"description\": \"Harbor promenade\",\n  \"latitude\": 43.5122,\n  \"longitude\": 13.6215\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{targetItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "10 - Setup Publish and Open Target Itinerary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{targetItineraryId}}/publish"
+      }
+    },
+    {
+      "name": "11 - Setup Open Target Participation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participationStatus\": \"Open\"\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{targetItineraryId}}/participation"
+      }
+    },
+    {
+      "name": "12 - Setup Create Closed Published Itinerary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('closedItineraryId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Closed Route\",\n  \"theme\": \"Art\",\n  \"description\": \"Closed to operator participation\",\n  \"geographicArea\": \"Urbino\"\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries"
+      }
+    },
+    {
+      "name": "13 - Setup Add Closed Stop 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('closedStop1Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Palazzo Ducale\",\n  \"description\": \"Courtyard\",\n  \"latitude\": 43.7244,\n  \"longitude\": 12.6365\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{closedItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "14 - Setup Add Closed Stop 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('closedStop2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fortezza Albornoz\",\n  \"description\": \"Panoramic park\",\n  \"latitude\": 43.7271,\n  \"longitude\": 12.6331\n}"
+        },
+        "url": "{{baseUrl}}/api/editor/itineraries/{{closedItineraryId}}/stops"
+      }
+    },
+    {
+      "name": "15 - Setup Publish Closed Itinerary (Keep Closed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "pm.expect(pm.response.json().participationStatus).to.eql('Closed');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Editor-Id", "value": "{{editorId}}" },
+          { "key": "X-User-Role", "value": "Editor" }
+        ],
+        "url": "{{baseUrl}}/api/editor/itineraries/{{closedItineraryId}}/publish"
+      }
+    },
+    {
+      "name": "16 - Setup Submit Original Paid Proposal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('sourceProposalId', pm.response.json().experience.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromStopId\": \"{{sourceStop1Id}}\",\n  \"toStopId\": \"{{sourceStop2Id}}\",\n  \"title\": \"Artisan Wine Tasting\",\n  \"description\": \"Guided cellar tasting with local cheeses\",\n  \"locationLabel\": \"Abbey Cellar\",\n  \"latitude\": 43.58,\n  \"longitude\": 13.28,\n  \"pricing\": \"Paid\",\n  \"priceEur\": 25,\n  \"durationMinutes\": 90,\n  \"schedule\": [\n    { \"day\": \"Monday\", \"startsAt\": \"09:00:00\", \"endsAt\": \"11:00:00\" },\n    { \"day\": \"Wednesday\", \"startsAt\": \"14:00:00\", \"endsAt\": \"16:30:00\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/itineraries/{{sourceItineraryId}}/proposals"
+      }
+    },
+    {
+      "name": "17 - AC02 Read Source Proposal For Copy Prefill",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.expect(json.experience.title).to.eql('Artisan Wine Tasting');",
+              "pm.expect(json.experience.priceEur).to.eql(25);",
+              "pm.expect(json.sourceProposalId).to.be.null;"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" }
+        ],
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}"
+      }
+    },
+    {
+      "name": "18 - AC01 AC02 AC03 AC06 Copy Proposal Across Open Itineraries Inheriting All Data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('copiedProposalId', json.experience.id);",
+              "pm.test('Saves copy as PendingApproval for caller with source link and timestamp', function () {",
+              "  pm.expect(json.status).to.eql('PendingApproval');",
+              "  pm.expect(json.operatorId).to.eql(pm.collectionVariables.get('operatorId'));",
+              "  pm.expect(json.itineraryId).to.eql(pm.collectionVariables.get('targetItineraryId'));",
+              "  pm.expect(json.sourceProposalId).to.eql(pm.collectionVariables.get('sourceProposalId'));",
+              "  pm.expect(json.copiedAtUtc).to.not.be.null;",
+              "});",
+              "pm.test('Inherits all original fields', function () {",
+              "  pm.expect(json.experience.title).to.eql('Artisan Wine Tasting');",
+              "  pm.expect(json.experience.pricing).to.eql('Paid');",
+              "  pm.expect(json.experience.priceEur).to.eql(25);",
+              "  pm.expect(json.experience.durationMinutes).to.eql(90);",
+              "  pm.expect(json.experience.schedule.length).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{targetItineraryId}}\",\n  \"fromStopId\": \"{{targetStop1Id}}\",\n  \"toStopId\": \"{{targetStop2Id}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "19 - AC02 Copy Proposal With Modified Title and Free Pricing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201', () => { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.expect(json.experience.title).to.eql('Coastal Sunset Tasting');",
+              "pm.expect(json.experience.pricing).to.eql('Free');",
+              "pm.expect(json.experience.priceEur).to.eql(0);",
+              "pm.expect(json.sourceProposalId).to.eql(pm.collectionVariables.get('sourceProposalId'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{targetItineraryId}}\",\n  \"fromStopId\": \"{{targetStop2Id}}\",\n  \"toStopId\": \"{{targetStop3Id}}\",\n  \"title\": \"Coastal Sunset Tasting\",\n  \"pricing\": \"Free\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "20 - AC06 Modify Copy Price and Confirm Original Remains Unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "pm.expect(pm.response.json().experience.priceEur).to.eql(40);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pricing\": \"Paid\",\n  \"priceEur\": 40\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{copiedProposalId}}/price"
+      }
+    },
+    {
+      "name": "21 - AC03 AC06 Verify Original Proposal Is Untouched",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200', () => { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.expect(json.experience.title).to.eql('Artisan Wine Tasting');",
+              "pm.expect(json.experience.priceEur).to.eql(25);",
+              "pm.expect(json.status).to.eql('PendingApproval');",
+              "pm.expect(json.sourceProposalId).to.be.null;"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" }
+        ],
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}"
+      }
+    },
+    {
+      "name": "22 - AC04 Reject Copying To Same Segment (409 Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409', () => { pm.response.to.have.status(409); });",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors.map(e => e.code)).to.include('proposal.copy.same_segment');",
+              "pm.expect(json.detail).to.contain('same segment');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{sourceItineraryId}}\",\n  \"fromStopId\": \"{{sourceStop1Id}}\",\n  \"toStopId\": \"{{sourceStop2Id}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "23 - AC05 Reject Copy By Non-Owning Operator (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 403', () => { pm.response.to.have.status(403); });",
+              "pm.expect(pm.response.json().errors.map(e => e.code)).to.include('proposal.forbidden');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{otherOperatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{targetItineraryId}}\",\n  \"fromStopId\": \"{{targetStop1Id}}\",\n  \"toStopId\": \"{{targetStop2Id}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "24 - AC05 Reject Copy To Nonexistent Segment (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.expect(pm.response.json().errors.map(e => e.code)).to.include('proposal.segment.invalid');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{targetItineraryId}}\",\n  \"fromStopId\": \"{{targetStop1Id}}\",\n  \"toStopId\": \"{{targetStop3Id}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "25 - AC05 Reject Copy To Closed Itinerary (409 Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409', () => { pm.response.to.have.status(409); });",
+              "const json = pm.response.json();",
+              "pm.expect(json.errors.map(e => e.code)).to.include('itinerary.participation_closed');",
+              "pm.expect(json.detail).to.contain('Participation is closed');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{closedItineraryId}}\",\n  \"fromStopId\": \"{{closedStop1Id}}\",\n  \"toStopId\": \"{{closedStop2Id}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    },
+    {
+      "name": "26 - AC02 Reject Invalid US07 Override On Copy (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400', () => { pm.response.to.have.status(400); });",
+              "pm.expect(pm.response.json().errors.map(e => e.code)).to.include('proposal.priceEur.invalid');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Operator-Id", "value": "{{operatorId}}" },
+          { "key": "X-User-Role", "value": "Operator" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetItineraryId\": \"{{targetItineraryId}}\",\n  \"fromStopId\": \"{{targetStop1Id}}\",\n  \"toStopId\": \"{{targetStop2Id}}\",\n  \"pricing\": \"Paid\",\n  \"priceEur\": -5\n}"
+        },
+        "url": "{{baseUrl}}/api/operator/proposals/{{sourceProposalId}}/copy"
+      }
+    }
+  ]
+}

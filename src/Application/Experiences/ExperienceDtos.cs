@@ -15,6 +15,22 @@ public sealed record SubmitProposalRequest(
 public sealed record ChangeProposalPriceRequest(
     string? Pricing, [property: JsonNumberHandling(JsonNumberHandling.Strict)] decimal? PriceEur);
 
+public sealed record CopyProposalRequest(
+    Guid? TargetItineraryId,
+    Guid FromStopId,
+    Guid ToStopId,
+    string? Title = null,
+    string? Description = null,
+    string? LocationLabel = null,
+    double? Latitude = null,
+    double? Longitude = null,
+    string? Pricing = null,
+    [property: JsonNumberHandling(JsonNumberHandling.Strict)] decimal? PriceEur = null,
+    [property: JsonNumberHandling(JsonNumberHandling.Strict)] int? DurationMinutes = null,
+    IReadOnlyList<WeeklyTimeSlotRequest?>? Schedule = null,
+    bool ClearLocationLabel = false,
+    bool ClearDurationMinutes = false);
+
 public sealed record WeeklyTimeSlotResponse(string Day, TimeOnly StartsAt, TimeOnly EndsAt);
 
 public sealed record ExperienceResponse(
@@ -32,9 +48,11 @@ public sealed record ExperienceResponse(
 
 public sealed record ProposalResponse(
     Guid ItineraryId, string OperatorId, string Status, DateTimeOffset CreatedAtUtc,
-    DateTimeOffset UpdatedAtUtc, ExperienceResponse Experience)
+    DateTimeOffset UpdatedAtUtc, ExperienceResponse Experience,
+    Guid? SourceProposalId = null, DateTimeOffset? CopiedAtUtc = null)
 {
     public static ProposalResponse FromDomain(ExperienceProposal proposal) => new(
         proposal.ItineraryId, proposal.OperatorId, proposal.Status.ToString(),
-        proposal.CreatedAtUtc, proposal.UpdatedAtUtc, ExperienceResponse.FromDomain(proposal));
+        proposal.CreatedAtUtc, proposal.UpdatedAtUtc, ExperienceResponse.FromDomain(proposal),
+        proposal.SourceProposalId, proposal.CopiedAtUtc);
 }

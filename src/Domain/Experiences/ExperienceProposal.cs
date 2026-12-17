@@ -37,9 +37,17 @@ public sealed class ExperienceProposal
     public decimal PriceEur { get; private set; }
     public int? DurationMinutes { get; private set; }
     public ProposalStatus Status { get; private set; }
+    public Guid? SourceProposalId { get; private set; }
+    public DateTimeOffset? CopiedAtUtc { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
     public IReadOnlyList<WeeklyTimeSlot> Schedule => _schedule.AsReadOnly();
+
+    public Result EnsureOwnedBy(string operatorId) =>
+        string.Equals(OperatorId, operatorId, StringComparison.Ordinal)
+            ? Result.Success()
+            : Result.Failure(new DomainError("proposal.forbidden",
+                "Only the owning operator can access this proposal.", ErrorType.Forbidden));
 
     public static Result<ExperienceProposal> Create(
         Itinerary itinerary, Guid fromStopId, Guid toStopId, string operatorId,
@@ -51,6 +59,59 @@ public sealed class ExperienceProposal
             return Result.Failure<ExperienceProposal>(access.Errors);
         }
 
+        return CreateValidated(
+            itinerary, fromStopId, toStopId, operatorId, details, now.ToUniversalTime(),
+            sourceProposalId: null, copiedAtUtc: null);
+    }
+
+    /// <summary>
+    /// Creates an independent PendingApproval copy of this proposal targeting another segment on an open itinerary.
+    /// </summary>
+    public Result<ExperienceProposal> CopyTo(
+        Itinerary targetItinerary, Guid fromStopId, Guid toStopId, string operatorId,
+        ExperienceDetails details, DateTimeOffset now)
+    {
+        var targetValidation = ValidateCopyTarget(targetItinerary, fromStopId, toStopId, operatorId);
+        if (targetValidation.IsFailure)
+        {
+            return Result.Failure<ExperienceProposal>(targetValidation.Errors);
+        }
+
+        var timestamp = now.ToUniversalTime();
+        return CreateValidated(
+            targetItinerary, fromStopId, toStopId, operatorId, details, timestamp,
+            sourceProposalId: Id, copiedAtUtc: timestamp);
+    }
+
+    public Result ValidateCopyTarget(Itinerary targetItinerary, Guid fromStopId, Guid toStopId, string operatorId)
+    {
+        var ownership = EnsureOwnedBy(operatorId);
+        if (ownership.IsFailure)
+        {
+            return ownership;
+        }
+
+        var access = targetItinerary.EnsureOpenForProposals();
+        if (access.IsFailure)
+        {
+            return access;
+        }
+
+        if (targetItinerary.Id == ItineraryId && fromStopId == FromStopId && toStopId == ToStopId)
+        {
+            return Result.Failure(new DomainError(
+                "proposal.copy.same_segment",
+                "Cannot copy a proposal to the same segment as the source proposal. Choose a different segment.",
+                ErrorType.Conflict));
+        }
+
+        return Result.Success();
+    }
+
+    private static Result<ExperienceProposal> CreateValidated(
+        Itinerary itinerary, Guid fromStopId, Guid toStopId, string operatorId,
+        ExperienceDetails details, DateTimeOffset timestamp, Guid? sourceProposalId, DateTimeOffset? copiedAtUtc)
+    {
         var errors = new List<DomainError>();
         if (!itinerary.HasSegment(fromStopId, toStopId))
         {
@@ -72,7 +133,11 @@ public sealed class ExperienceProposal
             errors.Add(Invalid("durationMinutes", "Duration must be a positive number of minutes."));
         }
 
-        var schedule = details.Schedule.OrderBy(slot => slot.Day).ThenBy(slot => slot.StartsAt).ToArray();
+        var schedule = details.Schedule
+            .Select(slot => slot with { })
+            .OrderBy(slot => slot.Day)
+            .ThenBy(slot => slot.StartsAt)
+            .ToArray();
         ValidateSchedule(schedule, errors);
         if (errors.Count > 0)
         {
@@ -94,8 +159,10 @@ public sealed class ExperienceProposal
             PriceEur = price.Value,
             DurationMinutes = details.DurationMinutes,
             Status = ProposalStatus.PendingApproval,
-            CreatedAtUtc = now.ToUniversalTime(),
-            UpdatedAtUtc = now.ToUniversalTime()
+            SourceProposalId = sourceProposalId,
+            CopiedAtUtc = copiedAtUtc,
+            CreatedAtUtc = timestamp,
+            UpdatedAtUtc = timestamp
         };
         proposal._schedule.AddRange(schedule);
         return Result.Success(proposal);
