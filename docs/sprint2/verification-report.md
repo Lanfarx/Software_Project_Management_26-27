@@ -11,7 +11,7 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | :--- | :--- | :---: | :--- | :---: | :--- | :--- |
 | [US06](#us06) | `US-06` | 3 | `v0.2.0-sprint2` | 6 / 6 locally with US07 | No blockers found in local verification | `Accepted` |
 | [US07](#us07) | `US-07` | 8 | `v0.2.0-sprint2` | 10 / 10 locally | No blockers found in local verification | `Accepted` |
-| [US08](#us08) | `US-08` | `To be estimated` | `v0.2.0-sprint2` (`PR #TBD`) | 0 / 6 | Pending | `Pending` |
+| [US08](#us08) | `US-08` | `To be estimated` | `v0.2.0-sprint2` (`PR #33`, `PR #37`) | 6 / 6 locally | No blockers found in local verification | `Accepted` |
 
 ---
 
@@ -97,26 +97,27 @@ Our rule: if any Acceptance Condition fails or stays `Pending`, or if a blocking
 | :--- | :--- |
 | Story ID | `US08` (Spreadsheet: `US-08`) |
 | GitHub Issue | [#28](https://github.com/Lanfarx/Software_Project_Management_26-27/issues/28) |
-| Version / Release | `v0.2.0-sprint2` / PR `#TBD` / Commit `TBD` |
-| Environment | `.NET 10.0 SDK`, `PostgreSQL 16`, `GitHub Actions` |
-| Test date | `TBD` |
-| Unit tests | `TBD` (`tests/Tests.Unit/...`) |
-| Integration tests | `TBD` (`tests/Tests.Integration/...`) |
-| CI run and `.trx` artifact | `TBD` |
-| Postman collection | `TBD` (`docs/sprint2/postman/...`) |
+| Version / Release | Target `v0.2.0-sprint2`, PR [#33](https://github.com/Lanfarx/Software_Project_Management_26-27/pull/33) (task breakdown), PR [#37](https://github.com/Lanfarx/Software_Project_Management_26-27/pull/37) (merged into `main` at commit `b637e41`) |
+| Environment | Windows, .NET SDK 10.0.404, PostgreSQL 16 (`postgres:16-alpine` via Docker Compose) |
+| Test date | 2026-12-16 |
+| Unit tests | [CopyProposalTests.cs](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs) (`US08_AC01_*`–`US08_AC06_*`: 19/19 passed; 93/93 total unit tests passed; `dotnet build` 0 errors, 0 warnings) |
+| Integration tests | [Us08CopyProposalTests.cs](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs) (`US08_AC01_*`–`US08_AC06_*`: 16/16 passed against PostgreSQL 16 via Docker Compose; 129/129 total integration tests passed; 222/222 total suite tests passed) |
+| Local TRX | `TestResults/marco_FRENCO2003_2026-12-16_23_57_08_net10.0.trx` (93 unit, 19 `US08_*`), `TestResults/marco_FRENCO2003_2026-12-16_23_57_12_net10.0.trx` (129 integration, 16 `US08_*`) — local `.trx` files under `TestResults/` remain gitignored and uncommitted |
+| CI run and `.trx` artifact | Pending link from [PR #37](https://github.com/Lanfarx/Software_Project_Management_26-27/pull/37) / `main` commit `b637e41`; see `Local TRX` above for local `TestResults/` `.trx` evidence |
+| Postman collection | [US08 copy proposal](postman/us08-copy-proposal.postman_collection.json) (26 requests covering `AC01`–`AC06`; JSON validated locally, live Postman/Newman run pending) |
 
 ### Acceptance conditions
 | AC ID | Verbatim Acceptance Condition | Verification Evidence | Outcome (Pass/Fail) |
 | :--- | :--- | :--- | :--- |
-| **AC01** | The owning operator can copy one of their proposals, in any status, to an existing segment of an itinerary with Open participation, including an itinerary different from the original one. | `TBD` | `Pending` |
-| **AC02** | The copy includes all the original data (title, description, location, free status or price, days, time slots and duration, where present); the operator can modify them before submission and the US07 validation rules apply. | `TBD` | `Pending` |
-| **AC03** | When valid data is submitted, the system saves the copy as a new proposal in Pending approval status, associated with the operator and the chosen segment; the original proposal’s data and status remain unchanged. | `TBD` | `Pending` |
-| **AC04** | Copying to the same segment as the source proposal is rejected with an explanatory message. | `TBD` | `Pending` |
-| **AC05** | Copying a proposal owned by another operator, to a nonexistent segment or to an itinerary with Closed participation is rejected with an explanatory message and creates no proposal. | `TBD` | `Pending` |
-| **AC06** | The system preserves the link between the copy and the original, with date and time; subsequent modification or withdrawal of either proposal (US16) does not change the other. | `TBD` | `Pending` |
+| **AC01** | The owning operator can copy one of their proposals, in any status, to an existing segment of an itinerary with Open participation, including an itinerary different from the original one. | Unit ([`US08_AC01_CopyTo_FromAnyProposalStatusToDifferentOpenItinerary_SucceedsAsPendingApproval`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L26), [`US08_AC01_CopyHandler_ToAnotherSegmentOfSameOpenItinerary_SucceedsWhenTargetItineraryOmitted`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L53)) + Integration ([`US08_AC01_PostCopy_FromAnyStatusToDifferentOpenItinerary_Returns201AndPersists`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L31), [`US08_AC01_PostCopy_ToDifferentSegmentOfSameOpenItineraryWithoutTargetId_Returns201`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L61)) + Postman request `18` | `Pass` locally |
+| **AC02** | The copy includes all the original data (title, description, location, free status or price, days, time slots and duration, where present); the operator can modify them before submission and the US07 validation rules apply. | Unit ([`US08_AC02_CopyHandler_WithoutOverrides_InheritsAllOriginalFieldsAndSchedule`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L78), [`US08_AC02_CopyHandler_WithValidOverridesAndOptionalClearing_AppliesChanges`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L110), [`US08_AC02_CopyHandler_WithInvalidUS07Overrides_ReturnsValidationErrorsWithoutSaving`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L151)) + Integration ([`US08_AC02_GetPrefillThenPostCopy_InheritsAllDataAndSupportsValidOverridesAndClearing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L82), [`US08_AC02_PostCopy_WithInvalidUS07Overrides_Returns400AndPersistsNothing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L141)) + Postman requests `17`, `18`, `19`, `26` | `Pass` locally |
+| **AC03** | When valid data is submitted, the system saves the copy as a new proposal in Pending approval status, associated with the operator and the chosen segment; the original proposal’s data and status remain unchanged. | Unit ([`US08_AC03_CopyHandler_ValidCopy_PersistsNewPendingProposalAndLeavesOriginalUnchanged`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L204)) + Integration ([`US08_AC03_PostCopy_SavesPendingCopyAndLeavesOriginalUnchanged`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L206)) + Postman requests `18`, `21` | `Pass` locally |
+| **AC04** | Copying to the same segment as the source proposal is rejected with an explanatory message. | Unit ([`US08_AC04_CopyHandler_SameSegmentAsSource_ReturnsConflictWithExplanatoryMessageWithoutSaving`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L238)) + Integration ([`US08_AC04_PostCopy_ToSameSegment_Returns409WithExplanatoryMessageAndCreatesNothing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L244)) + Postman request `22` | `Pass` locally |
+| **AC05** | Copying a proposal owned by another operator, to a nonexistent segment or to an itinerary with Closed participation is rejected with an explanatory message and creates no proposal. | Unit ([`US08_AC05_CopyHandler_AuthOwnershipMissingSegmentOrClosedTarget_FailsWithoutSaving`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L272)) + Integration ([`US08_AC05_PostCopy_InvalidAuthOrNonOwner_Returns401Or403AndCreatesNothing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L266), [`US08_AC05_PostCopy_UnknownSourceOrTargetOrInvalidSegment_Returns404Or400AndCreatesNothing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L287), [`US08_AC05_PostCopy_ToClosedOrDraftItineraryOrConcurrentClose_Returns409AndCreatesNothing`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L324)) + Postman requests `23`, `24`, `25` | `Pass` locally |
+| **AC06** | The system preserves the link between the copy and the original, with date and time; subsequent modification or withdrawal of either proposal (US16) does not change the other. | Unit ([`US08_AC06_Copy_PreservesSourceLinkAndTimestampAndRemainsIndependentOnMutation`](../../tests/Tests.Unit/Experiences/CopyProposalTests.cs#L309)) + Integration ([`US08_AC06_CopyMetadataAndIndependence_PreservesLinkAndIsolatesPriceAndWithdrawal`](../../tests/Tests.Integration/Itineraries/Us08CopyProposalTests.cs#L367)) + Postman requests `18`, `20`, `21` | `Pass` locally |
 
 ### Residual defects
-- None recorded yet.
+- No blocking defects found in local verification.
 
 ### Final decision
-- Final decision: `Pending` (allowed final values: `Accepted` or `Not accepted`)
+`Accepted`
