@@ -34,6 +34,22 @@ public static class OperatorProposalEndpoints
             CancellationToken cancellationToken) =>
             (await handler.ChangePriceAsync(proposalId, request, cancellationToken)).ToHttpResult(Results.Ok));
 
+        group.MapPost("/proposals/{proposalId:guid}/copy", async (
+            Guid proposalId, CopyProposalRequest request, CopyProposalHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await handler.HandleAsync(proposalId, request, cancellationToken);
+            return result.ToHttpResult(created =>
+                Results.Created($"/api/operator/proposals/{created.Experience.Id}", created));
+        })
+            .WithSummary("Copy an operator proposal to another segment")
+            .Produces<ProposalResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         return endpoints;
     }
 }

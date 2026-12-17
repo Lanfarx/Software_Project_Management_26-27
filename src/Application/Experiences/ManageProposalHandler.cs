@@ -57,9 +57,9 @@ public sealed class ManageProposalHandler(IProposalStore proposals, ICurrentUser
                 $"Proposal '{id}' was not found.", ErrorType.NotFound));
         }
 
-        return string.Equals(proposal.OperatorId, caller.Value, StringComparison.Ordinal)
+        var ownership = proposal.EnsureOwnedBy(caller.Value);
+        return ownership.IsSuccess
             ? Result.Success(proposal)
-            : Result.Failure<ExperienceProposal>(new DomainError("proposal.forbidden",
-                "Only the owning operator can access this proposal.", ErrorType.Forbidden));
+            : Result.Failure<ExperienceProposal>(ownership.Errors);
     }
 }

@@ -28,6 +28,7 @@ builder.Services.AddScoped<GetPublishedItineraryHandler>();
 builder.Services.AddScoped<OperatorItineraryHandler>();
 builder.Services.AddScoped<SubmitProposalHandler>();
 builder.Services.AddScoped<ManageProposalHandler>();
+builder.Services.AddScoped<CopyProposalHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
