@@ -45,4 +45,4 @@ dotnet test TouristItineraries.sln --no-build --logger trx
 | :---- | :------------------------------------------------------------ | :-------- | :--------: | :------ | :------------------------------------------------- |
 | US06  | Open an itinerary to participation by economic operators      | `Accepted` | 6 / 6 | [`us06`](docs/sprint2/postman/us06-operator-participation.postman_collection.json) | [`US06`](docs/sprint2/verification-report.md#us06) |
 | US07  | Propose an experience associated with an itinerary segment    | `Accepted` | 10 / 10| [`us07`](docs/sprint2/postman/us07-experience-proposals.postman_collection.json) | [`US07`](docs/sprint2/verification-report.md#us07) |
-| US08  | Copy a proposal to another segment                            | `Pending` |   0 / 6    | `TBD`   | [`US08`](docs/sprint2/verification-report.md#us08) |
+| US08  | Copy a proposal to another segment                            | `Accepted` | 6 / 6 | [`us08`](docs/sprint2/postman/us08-copy-proposal.postman_collection.json) | [`US08`](docs/sprint2/verification-report.md#us08) |
